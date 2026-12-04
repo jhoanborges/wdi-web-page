@@ -1,0 +1,152 @@
+---
+import { hero, site } from "../data/site";
+---
+
+<div class="hero">
+	<div class="wrap grid">
+		<div>
+			<span class="eyebrow">{hero.eyebrow}</span>
+			<h1>{hero.title} <em>{hero.titleEm}</em></h1>
+			<p class="lead">{hero.lead}</p>
+			<div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+			<div class="cta">
+				<a class="btn" href={site.cta.href}>{site.cta.label}</a>
+				<a class="btn btn--ghost" href={hero.secondary.href}
+					>{hero.secondary.label}</a
+				>
+			</div>
+		</div>
+		<div class="plate">
+			<img
+				src="/images/logo-wdi-eslogan-800.webp"
+				alt={`${site.name}, ${site.tagline}`}
+				width="800"
+				height="616"
+				fetchpriority="high"
+			>
+		</div>
+	</div>
+	<svg
+		class="growth"
+		viewBox="0 0 1200 220"
+		preserveAspectRatio="none"
+		aria-hidden="true"
+	>
+		<defs>
+			<linearGradient id="growth-g" x1="0" x2="1">
+				<stop offset="0" stop-color="#1D5C73"></stop>
+				<stop offset=".55" stop-color="#7C9C6B"></stop>
+				<stop offset="1" stop-color="#C9701F"></stop>
+			</linearGradient>
+		</defs>
+		<path
+			d="M0 210 C150 205 250 190 380 170 S600 150 720 110 S980 60 1200 14 L1200 220 L0 220Z"
+			fill="url(#growth-g)"
+			opacity=".14"
+		></path>
+		<path
+			class="line"
+			d="M0 210 C150 205 250 190 380 170 S600 150 720 110 S980 60 1200 14"
+			fill="none"
+			stroke="url(#growth-g)"
+			stroke-width="5"
+			stroke-linecap="round"
+		></path>
+	</svg>
+</div>
+
+<style>
+.hero {
+	padding: 72px 0 0;
+	overflow: hidden;
+}
+.grid {
+	display: grid;
+	grid-template-columns: 1.5fr 1fr;
+	gap: var(--space-10);
+	align-items: center;
+}
+h1 {
+	font-size: var(--text-display);
+	line-height: var(--leading-display);
+	font-weight: 700;
+	margin: 18px 0 0;
+	max-width: 13ch;
+}
+h1 em {
+	font-style: normal;
+	color: var(--color-verde);
+}
+.lead {
+	color: var(--color-ink);
+	font-size: var(--text-lead);
+}
+.stripe {
+	display: flex;
+	gap: 6px;
+	margin: 18px 0 0;
+}
+.stripe i {
+	display: block;
+	width: 44px;
+	height: 6px;
+	transform: skewX(-30deg);
+}
+.stripe i:nth-child(1) {
+	background: var(--color-azul);
+}
+.stripe i:nth-child(2) {
+	background: var(--color-salvia);
+}
+.stripe i:nth-child(3) {
+	background: var(--color-naranja);
+}
+.cta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin-top: 34px;
+}
+/* Logo oficial teal/oliva: placa clara para contraste sobre verde bosque */
+.plate {
+	background: var(--color-ink);
+	padding: var(--space-8);
+	border-top: var(--border-accent) solid var(--color-verde);
+	max-width: 420px;
+	justify-self: center;
+	width: 100%;
+}
+.growth {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-top: var(--space-10);
+}
+.growth .line {
+	stroke-dasharray: 1400;
+	stroke-dashoffset: 1400;
+	animation: draw 2.4s 0.3s ease-out forwards;
+}
+@keyframes draw {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@media (max-width: 900px) {
+	.grid {
+		grid-template-columns: 1fr;
+	}
+	.plate {
+		order: -1;
+		max-width: 220px;
+		justify-self: start;
+		padding: var(--space-4);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.growth .line {
+		animation: none;
+		stroke-dashoffset: 0;
+	}
+}
+</style>

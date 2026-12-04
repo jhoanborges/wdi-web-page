@@ -1,0 +1,90 @@
+---
+import { process } from "../data/site";
+---
+
+<section id="proceso" class="section section--alt">
+	<div class="wrap reveal">
+		<span class="eyebrow">{process.eyebrow}</span>
+		<h2>{process.title}</h2>
+		<ol class="steps">
+			{process.steps.map((s, i) => (
+				<li class="step">
+					<span class="n">{String(i + 1).padStart(2, "0")}</span>
+					<h3>{s.title}</h3>
+					<p>{s.text}</p>
+				</li>
+			))}
+		</ol>
+	</div>
+</section>
+
+<style>
+.steps {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	margin: var(--space-13) 0 0;
+	padding: 0;
+	list-style: none;
+	position: relative;
+}
+.steps::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 19px;
+	height: 2px;
+	background: var(--gradient-brand);
+}
+.step {
+	position: relative;
+	padding-right: 18px;
+}
+.n {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: var(--radius-full);
+	background: var(--color-bg);
+	border: 2px solid var(--color-verde);
+	font: 500 13px var(--font-mono);
+}
+h3 {
+	font-size: var(--text-statement);
+	margin: 18px 0 6px;
+}
+p {
+	margin: 0;
+	font-size: var(--text-body-sm);
+	color: var(--color-muted);
+	line-height: 1.5;
+}
+@media (max-width: 900px) {
+	.steps {
+		grid-template-columns: 1fr;
+		gap: var(--space-7);
+	}
+	.steps::before {
+		left: 19px;
+		right: auto;
+		top: 0;
+		bottom: 0;
+		width: 2px;
+		height: auto;
+	}
+	.step {
+		padding-left: 60px;
+	}
+	.n {
+		position: absolute;
+		left: 0;
+		top: 0;
+	}
+	h3 {
+		margin-top: 0;
+	}
+}
+</style>

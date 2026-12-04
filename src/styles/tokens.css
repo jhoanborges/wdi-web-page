@@ -1,0 +1,105 @@
+/*
+ * WDI design tokens. Fuente de verdad: /DESIGN.md (frontmatter).
+ * Cambiar primero DESIGN.md, luego reflejar aquí.
+ */
+:root {
+	color-scheme: dark;
+
+	/* Superficies */
+	--color-bg: #17382a;
+	--color-surface: #1f4635;
+	--color-surface-low: #1b3f2f;
+	--color-surface-lowest: #0f2a1e;
+	--color-line: rgb(255 255 255 / 0.2);
+	--color-line-soft: rgb(255 255 255 / 0.12);
+
+	/* Texto */
+	--color-ink: #ffffff;
+	--color-muted: #c3d9c9;
+
+	/* Acentos */
+	--color-verde: #a9d18e;
+	--color-salvia: #8db77c;
+	--color-azul: #5fb0cf;
+	--color-naranja: #f0a15c;
+
+	/* Botones */
+	--color-btn-bg: #ffffff;
+	--color-btn-ink: #17382a;
+
+	/* Marca (logo, no UI) */
+	--brand-teal: #185968;
+	--brand-olive: #789c3e;
+
+	/* Estados */
+	--color-focus: var(--color-naranja);
+	--color-success: var(--color-verde);
+	--color-error: #f2b8b5;
+
+	/* Degradados */
+	--gradient-brand: linear-gradient(
+		90deg,
+		var(--color-azul),
+		var(--color-salvia),
+		var(--color-naranja)
+	);
+	--gradient-growth: linear-gradient(90deg, #1d5c73, #7c9c6b 55%, #c9701f);
+
+	/* Tipografía */
+	--font-sans: "Space Grotesk", system-ui, sans-serif;
+	--font-serif: "Source Serif 4", Georgia, serif;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+	--text-display: clamp(40px, 7.2vw, 84px);
+	--text-headline: clamp(30px, 4.6vw, 46px);
+	--text-title-lg: 26px;
+	--text-title: 20px;
+	--text-statement: 18px;
+	--text-lead: 20px;
+	--text-body: 18px;
+	--text-body-sm: 15px;
+	--text-nav: 15px;
+	--text-label: 14px;
+	--text-eyebrow: 12px;
+
+	--leading-display: 1;
+	--leading-headline: 1.08;
+	--leading-statement: 1.35;
+	--leading-body: 1.6;
+
+	--tracking-heading: -0.02em;
+	--tracking-brand: -0.06em;
+	--tracking-eyebrow: 0.12em;
+
+	/* Espacio (unidad 4px) */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 20px;
+	--space-6: 24px;
+	--space-7: 28px;
+	--space-8: 32px;
+	--space-10: 40px;
+	--space-11: 44px;
+	--space-13: 52px;
+	--space-14: 56px;
+	--space-section: 88px;
+	--space-section-mobile: 64px;
+
+	/* Layout */
+	--container-max: 1120px;
+	--gutter: 24px;
+	--header-h: 68px;
+
+	/* Forma */
+	--radius: 2px;
+	--radius-full: 9999px;
+	--border-accent: 4px;
+
+	/* Motion */
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--dur-fast: 150ms;
+	--dur-base: 200ms;
+	--dur-reveal: 600ms;
+}

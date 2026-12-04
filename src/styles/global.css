@@ -1,0 +1,138 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h));
+}
+
+body {
+	margin: 0;
+	background: var(--color-bg);
+	color: var(--color-ink);
+	font: 400 var(--text-body) / var(--leading-body) var(--font-serif);
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--font-sans);
+	letter-spacing: var(--tracking-heading);
+}
+
+h2 {
+	font-size: var(--text-headline);
+	line-height: var(--leading-headline);
+	font-weight: 700;
+	margin: var(--space-3) 0 0;
+	max-width: 18ch;
+}
+
+a {
+	color: inherit;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+:focus-visible {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 3px;
+}
+
+.wrap {
+	max-width: var(--container-max);
+	margin: 0 auto;
+	padding: 0 var(--gutter);
+}
+
+.section {
+	padding: var(--space-section) 0;
+}
+
+.section--alt {
+	background: var(--color-surface);
+	border-block: 1px solid var(--color-line);
+}
+
+.eyebrow {
+	font: 500 var(--text-eyebrow) var(--font-mono);
+	letter-spacing: var(--tracking-eyebrow);
+	text-transform: uppercase;
+	color: var(--color-muted);
+}
+
+.lead {
+	color: var(--color-muted);
+	max-width: 56ch;
+	margin: var(--space-5) 0 0;
+}
+
+.btn {
+	display: inline-block;
+	background: var(--color-btn-bg);
+	color: var(--color-btn-ink);
+	padding: 14px 26px;
+	border: 2px solid var(--color-btn-bg);
+	border-radius: var(--radius);
+	font: 700 16px var(--font-sans);
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform var(--dur-fast);
+}
+
+.btn:hover {
+	transform: translateY(-2px);
+}
+
+.btn--ghost {
+	background: transparent;
+	color: var(--color-ink);
+	border-color: var(--color-ink);
+}
+
+.reveal {
+	opacity: 0;
+	transform: translateY(18px);
+	transition:
+		opacity var(--dur-reveal),
+		transform var(--dur-reveal);
+}
+
+.reveal.is-in {
+	opacity: 1;
+	transform: none;
+}
+
+@media (max-width: 900px) {
+	.section {
+		padding: var(--space-section-mobile) 0;
+	}
+}
+
+@media (max-width: 560px) {
+	.btn {
+		width: 100%;
+		text-align: center;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	.reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}

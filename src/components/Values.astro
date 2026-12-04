@@ -1,0 +1,41 @@
+---
+import { values } from "../data/site";
+---
+
+<section id="valores" class="section reveal">
+	<div class="wrap">
+		<span class="eyebrow">{values.eyebrow}</span>
+		<h2>{values.title}</h2>
+		<ul>
+			{values.items.map((v) => <li>{v}</li>)}
+		</ul>
+	</div>
+</section>
+
+<style>
+ul {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 18px;
+	margin: var(--space-11) 0 0;
+	padding: 0;
+	list-style: none;
+}
+li {
+	padding: var(--space-6);
+	background: var(--color-surface);
+	border: 1px solid var(--color-line);
+	border-left: var(--border-accent) solid var(--color-salvia);
+	font: 500 var(--text-statement) / var(--leading-statement) var(--font-sans);
+}
+@media (max-width: 900px) {
+	ul {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+@media (max-width: 560px) {
+	ul {
+		grid-template-columns: 1fr;
+	}
+}
+</style>

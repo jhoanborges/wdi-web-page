@@ -1,0 +1,56 @@
+---
+import { signals } from "../data/site";
+---
+
+<section class="section reveal" aria-labelledby="signals-title">
+	<div class="wrap">
+		<span class="eyebrow">{signals.eyebrow}</span>
+		<h2 id="signals-title">{signals.title}</h2>
+		<ul>
+			{signals.items.map((item) => <li>{item}</li>)}
+		</ul>
+	</div>
+</section>
+
+<style>
+ul {
+	columns: 2;
+	column-gap: var(--space-10);
+	margin: var(--space-10) 0 0;
+	padding: 0;
+	list-style: none;
+}
+li {
+	break-inside: avoid;
+	position: relative;
+	padding: 16px 0 16px 40px;
+	border-bottom: 1px solid var(--color-line);
+	font: 500 19px / var(--leading-statement) var(--font-sans);
+}
+li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 20px;
+	width: 22px;
+	height: 22px;
+	border: 2px solid var(--color-salvia);
+	border-radius: var(--radius-full);
+}
+li::after {
+	content: "";
+	position: absolute;
+	left: 7px;
+	top: 25px;
+	width: 6px;
+	height: 11px;
+	border: solid var(--color-verde);
+	border-width: 0 2.5px 2.5px 0;
+	transform: rotate(40deg);
+}
+@media (max-width: 900px) {
+	ul {
+		columns: 1;
+	}
+}
+</style>

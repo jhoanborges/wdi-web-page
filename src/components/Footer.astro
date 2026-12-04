@@ -1,0 +1,26 @@
+---
+import { site } from "../data/site";
+
+const year = new Date().getFullYear();
+---
+
+<footer>
+	<div class="wrap">
+		<span>© {year} {site.fullName}</span>
+		<span>{site.tagline}</span>
+	</div>
+</footer>
+
+<style>
+footer {
+	padding: var(--space-7) 0;
+	font: 500 var(--text-label) var(--font-sans);
+	color: var(--color-muted);
+}
+.wrap {
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+</style>

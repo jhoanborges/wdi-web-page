@@ -7,7 +7,15 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!**/.yarn", "!**/dist", "!**/.astro", "!**/.claude"]
+		"includes": [
+			"**",
+			"!**/.yarn",
+			"!**/dist",
+			"!**/.astro",
+			"!**/.claude",
+			"!docs/reference",
+			"!**/*.md"
+		]
 	},
 	"formatter": {
 		"enabled": true,

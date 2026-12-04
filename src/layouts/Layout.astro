@@ -1,0 +1,63 @@
+---
+import "../styles/global.css";
+import { site } from "../data/site";
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const ogImage = new URL("/images/logo-wdi-eslogan-800.webp", site.url);
+const { title = site.title, description = site.description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+	<head>
+		<meta charset="utf-8">
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, viewport-fit=cover"
+		>
+		<title>{title}</title>
+		<meta name="description" content={description}>
+		<meta name="generator" content={Astro.generator}>
+		<link rel="icon" href="/favicon.ico" sizes="48x48">
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+		<link rel="manifest" href="/site.webmanifest">
+		<meta name="theme-color" content={site.themeColor}>
+		<link rel="canonical" href={new URL(Astro.url.pathname, site.url)}>
+		<meta property="og:title" content={title}>
+		<meta property="og:description" content={description}>
+		<meta property="og:image" content={ogImage}>
+		<meta property="og:url" content={site.url}>
+		<meta property="og:locale" content={site.locale.replace("-", "_")}>
+		<link rel="preconnect" href={new URL(site.fontsUrl).origin}>
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href={site.fontsUrl} rel="stylesheet">
+	</head>
+	<body>
+		<slot />
+		<script>
+		const els = document.querySelectorAll(".reveal");
+		if ("IntersectionObserver" in window) {
+			const io = new IntersectionObserver(
+				(entries) => {
+					for (const e of entries) {
+						if (e.isIntersecting) {
+							e.target.classList.add("is-in");
+							io.unobserve(e.target);
+						}
+					}
+				},
+				{ threshold: 0.1 },
+			);
+			for (const el of els) io.observe(el);
+		} else {
+			for (const el of els) el.classList.add("is-in");
+		}
+		</script>
+	</body>
+</html>
