@@ -1,0 +1,112 @@
+
+:root{
+  --bg:#17382A; --surface:#1F4635; --ink:#FFFFFF; --muted:#C3D9C9; --line:rgba(255,255,255,.2);
+  --verde:#A9D18E; --salvia:#8DB77C; --azul:#5FB0CF; --naranja:#F0A15C; --hero:#17382A;
+  --btn-bg:#FFFFFF; --btn-ink:#17382A; color-scheme:dark;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 "Source Serif 4",Georgia,serif}
+h1,h2,h3,.sans{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+section{padding:88px 0}
+.stripe{display:flex;gap:6px;margin:18px 0 0}
+.stripe i{display:block;width:44px;height:6px;transform:skewX(-30deg)}
+.stripe i:nth-child(1){background:var(--azul)}.stripe i:nth-child(2){background:var(--salvia)}.stripe i:nth-child(3){background:var(--naranja)}
+h2{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin:12px 0 0;font-weight:700;max-width:18ch}
+.lead{color:var(--muted);max-width:56ch;margin:20px 0 0}
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px "Space Grotesk",sans-serif}
+.brand b{font-size:26px;color:var(--verde);letter-spacing:-.06em}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font:500 15px "Space Grotesk",sans-serif}
+.nav ul a{text-decoration:none;color:var(--muted)}.nav ul a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--btn-bg);color:var(--btn-ink);padding:14px 26px;border-radius:2px;font:700 16px "Space Grotesk",sans-serif;text-decoration:none;border:2px solid var(--btn-bg);cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+/* hero */
+.hero{background:#17382A;color:#fff;padding:72px 0 0;overflow:hidden;position:relative}
+.hero .mono{color:#BFD8C6}
+.hero .lead{color:#fff}
+.hero .btn{background:#fff;color:#17382A;border-color:#fff}
+.hero .btn.ghost{background:transparent;color:#fff;border-color:#fff}
+.hero h1{font-size:clamp(40px,7.2vw,84px);line-height:1;margin:18px 0 0;font-weight:700;max-width:13ch}
+.hero h1 em{font-style:normal;color:#A9D18E}
+.hero .lead{font-size:20px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.growth{display:block;width:100%;height:auto;margin-top:40px}
+.growth .line{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.4s .3s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.herogrid{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}
+.logoplate{justify-self:center;max-width:440px;width:100%}
+.logoplate .wdi-svg{display:block;width:100%;height:auto}
+/* quienes somos */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:44px}
+.card{background:var(--surface);border:1px solid var(--line);padding:32px;border-top:4px solid var(--azul)}
+.card:nth-child(2){border-top-color:var(--naranja)}
+.card h3{margin:6px 0 12px;font-size:26px}
+.card p{margin:0;color:var(--muted)}
+/* fortalezas */
+.strengths{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;border-top:1px solid var(--line)}
+.strengths div{padding:26px 24px 26px 0;border-bottom:1px solid var(--line);font:500 18px/1.35 "Space Grotesk",sans-serif}
+.strengths svg{display:block;width:28px;height:28px;margin-bottom:12px;stroke:var(--verde);fill:none;stroke-width:1.8}
+/* servicios */
+.svc-bg{background:var(--surface);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.svc{padding:26px;border:1px solid var(--line);background:var(--bg);transition:border-color .2s,transform .2s}
+.svc:hover{border-color:var(--verde);transform:translateY(-3px)}
+.svc h3{margin:0 0 12px;font-size:20px}
+.svc ul{margin:0;padding:0;list-style:none;font-size:15.5px;color:var(--muted)}
+.svc li{padding:5px 0;border-top:1px dashed var(--line)}
+/* señales */
+.signals{columns:2;column-gap:40px;margin:40px 0 0;padding:0;list-style:none}
+.signals li{break-inside:avoid;padding:16px 0 16px 40px;border-bottom:1px solid var(--line);position:relative;font:500 19px/1.35 "Space Grotesk",sans-serif}
+.signals li::before{content:"";position:absolute;left:0;top:20px;width:22px;height:22px;border:2px solid var(--salvia);border-radius:50%}
+.signals li::after{content:"";position:absolute;left:7px;top:25px;width:6px;height:11px;border:solid var(--verde);border-width:0 2.5px 2.5px 0;transform:rotate(40deg)}
+/* proceso */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:52px;counter-reset:s;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:19px;height:2px;background:linear-gradient(90deg,var(--azul),var(--salvia),var(--naranja))}
+.step{position:relative;padding-right:18px}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--bg);border:2px solid var(--verde);display:grid;place-items:center;font:500 13px "IBM Plex Mono",monospace;position:relative;z-index:1}
+.step h3{font-size:18px;margin:18px 0 6px}
+.step p{margin:0;font-size:15px;color:var(--muted);line-height:1.5}
+/* valores */
+.vals{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}
+.val{padding:24px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--salvia);font:500 18px/1.35 "Space Grotesk",sans-serif}
+/* contacto */
+.contact{background:#0F2A1E;color:#fff;border-top:1px solid var(--line)}
+:root[data-theme="dark"] .contact,:root:not([data-theme="light"]) .contact{--cbg:var(--surface)}
+.contact h2{max-width:14ch}
+.chead{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin:12px 0 36px}
+.chead h2{margin:0}
+.contact-logo{justify-self:end;width:100%;max-width:330px}
+.contact-logo .wdi-svg{display:block;width:100%;height:auto}
+.contact .mono{color:#BFD8C6}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:0;align-items:start}
+.person{margin-top:0;font:500 18px/1.9 "Space Grotesk",sans-serif}
+.person strong{font-size:22px;display:block;margin-bottom:6px}
+.person span{display:inline-block;width:70px;color:#C9DACE;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+form{background:var(--surface);color:var(--ink);padding:30px;display:grid;gap:16px;border-top:4px solid var(--naranja)}
+label{font:500 14px "Space Grotesk",sans-serif;display:grid;gap:6px}
+input,textarea{font:400 16px "Source Serif 4",serif;padding:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px;width:100%}
+.ok{margin:0;font:500 15px "Space Grotesk",sans-serif;color:var(--verde)}
+footer{padding:28px 0;font:500 14px "Space Grotesk",sans-serif;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media (max-width:900px){
+  .nav ul{display:none}.two,.cgrid{grid-template-columns:1fr}.strengths,.grid{grid-template-columns:1fr 1fr}
+  .vals{grid-template-columns:1fr 1fr}.signals{columns:1}
+  .steps{grid-template-columns:1fr;gap:28px}.steps::before{left:19px;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .step{padding-left:60px}.step .n{position:absolute;left:0;top:0}.step h3{margin-top:0}
+  section{padding:64px 0}.chead{grid-template-columns:1fr;gap:24px}.contact-logo{justify-self:start;max-width:240px}.herogrid{grid-template-columns:1fr}.logoplate{order:-1;max-width:190px;justify-self:start;margin-bottom:4px}
+}
+@media (max-width:560px){.strengths,.grid,.vals{grid-template-columns:1fr}.btn{width:100%;text-align:center}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}.growth .line{animation:none;stroke-dashoffset:0}.rv{opacity:1;transform:none;transition:none}
+}
