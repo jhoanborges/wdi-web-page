@@ -33,15 +33,17 @@ export const hero = {
 	booking: {
 		title: "Diagnóstico agendado",
 		person: {
-			name: "Óscar Mercado",
-			role: "Director general",
+			name: "Tu empresa",
+			role: "Diagnóstico inicial",
 			photo: avatar("hAvatarGlasses", 50),
 		},
 		descriptionLabel: "Agenda",
 		timeLabel: "Hora",
 	},
-	toast: { text: "Diagnóstico solicitado por", name: "Daniel K." },
+	toast: { text: "Diagnóstico solicitado por", name: "tu equipo" },
 } satisfies ComponentProps<typeof HeroLeads>;
+
+/* Los mockups (hero, proceso, impacto, valores) no usan nombres de personas: son ilustrativos. */
 
 /** Cinta con las fortalezas de WDI (no son logos de clientes). */
 export const logos = {
@@ -69,7 +71,7 @@ export const splitBooking = {
 		dateLabel: "Kick off",
 		statusTitle: "Estado del proyecto",
 		statusText: "En marcha",
-		person: { name: "Marco Hernández", photo: avatar("hAvatarNavy", 49) },
+		person: { name: "Equipo de proyecto", photo: avatar("hAvatarNavy", 49) },
 	},
 } satisfies ComponentProps<typeof FeatureSplit>;
 
@@ -83,7 +85,7 @@ export const splitPayment = {
 	payment: {
 		title: "Evaluación",
 		date: "Hoy",
-		person: { name: "Ernesto Bravo", photo: avatar("hAvatarBeard", 50) },
+		person: { name: "Comité directivo", photo: avatar("hAvatarBeard", 50) },
 		amountLabel: "Retorno esperado",
 		amount: "3 a 1",
 		verifiedLabel: "Aprobado",
@@ -202,8 +204,8 @@ export const remoteSplit = {
 		endLabel: "Kick off",
 	},
 	profile: {
-		name: "Enrique Valdés",
-		role: "Líder de proyecto",
+		name: "Líder de proyecto",
+		role: "Seguimiento semanal",
 		photo: avatar("hAvatarSuit", 34),
 		rows: ["Empresa", "Última revisión", "Fase actual"],
 	},

@@ -7,7 +7,7 @@
  *   banner CTA): sin padding vertical y con `margin-block: var(--section-space)`. Los márgenes
  *   de secciones vecinas se colapsan (también a través de los <div class="cloudy">), así que
  *   entre dos de ellas queda exactamente un --section-space.
- * - Bandas (fondo propio a todo el ancho: DarkSplit, AppGrid, AiScroll, AiCore): sin margen, para que dos
+ * - Bandas (fondo propio a todo el ancho: DarkSplit, AppGrid, AiScroll, AiCore, PageHero): sin margen, para que dos
  *   bandas seguidas se toquen (sin franja blanca entre ellas) y los fondos se intercalen. Por
  *   dentro llevan el mismo --section-space como padding; el blanco antes y después lo da el
  *   margen de la sección vecina. AiScroll es un escenario de pantalla completa: sin padding.
@@ -48,7 +48,8 @@ main
 		[data-section="flowy-dark-split"],
 		[data-section="flowy-app-grid"],
 		[data-section="ai-scroll"],
-		[data-section="ai-core"]
+		[data-section="ai-core"],
+		[data-section="page-hero"]
 	) {
 	margin-block: 0;
 	padding-block: var(--section-space);

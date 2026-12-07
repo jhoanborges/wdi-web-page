@@ -75,6 +75,25 @@ export const contact = {
 	formSubject: `Nueva solicitud de diagnóstico desde ${host}`,
 };
 
+/**
+ * Datos para el JSON-LD de la organización (SeoHead, en todas las páginas) y para /llms.txt.
+ * Zona de servicio: Monterrey y Nuevo León (lada 81), y el resto de México en línea.
+ */
+export const organization = {
+	areaServed: ["Monterrey", "Nuevo León", "México"],
+	knowsAbout: [
+		"Consultoría de innovación",
+		"Modelos de negocio",
+		"Fondos y apoyos de gobierno para innovación",
+		"Automatización de procesos con n8n",
+		"Agentes de inteligencia artificial",
+		"Desarrollo de software con Claude Code",
+		"Administración de proyectos",
+		"Sistemas de calidad",
+		"Capacitación empresarial",
+	],
+};
+
 /** Mensaje con el que se abre WhatsApp desde los botones de acción. */
 const whatsappMessage = `Hola, me gustaría solicitar un diagnóstico con ${APP_NAME}. ¿Me pueden dar más información?`;
 

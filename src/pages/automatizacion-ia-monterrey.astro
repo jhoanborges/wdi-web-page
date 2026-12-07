@@ -1,0 +1,12 @@
+---
+import { pages } from "../content/pages";
+import InnerPageLayout from "../layouts/InnerPageLayout.astro";
+
+const page = pages.find((p) => p.path === "/automatizacion-ia-monterrey");
+if (!page)
+	throw new Error(
+		"Falta la página /automatizacion-ia-monterrey en src/content/pages.ts",
+	);
+---
+
+<InnerPageLayout page={page} />

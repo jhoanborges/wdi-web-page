@@ -1,11 +1,13 @@
 ---
 /**
  * <head> metadata: title, description, canonical URL, theme colour, favicon,
- * Open Graph and Twitter tags, and JSON-LD `WebSite` on the home page.
+ * Open Graph and Twitter tags, and JSON-LD: the organization (`ProfessionalService`) on every
+ * page, `WebSite` on the home and whatever the page passes in `jsonLd` (FAQ, Service…).
+ * Links /llms.txt for AI assistants.
  * Site-wide values live in src/data/site.ts; `site` in astro.config.mjs makes
  * canonical and image URLs absolute.
  */
-import { site } from "../data/site";
+import { contact, organization, site } from "../data/site";
 
 export interface Props {
 	title?: string;
@@ -15,6 +17,8 @@ export interface Props {
 	imageAlt?: string;
 	type?: "website" | "article";
 	noindex?: boolean;
+	/** Datos estructurados extra de la página (FAQPage, Service, BreadcrumbList…), en JSON-LD. */
+	jsonLd?: Record<string, unknown>[];
 }
 
 const {
@@ -24,6 +28,7 @@ const {
 	imageAlt = site.name,
 	type = "website",
 	noindex = false,
+	jsonLd = [],
 } = Astro.props;
 
 const fullTitle = title
@@ -36,13 +41,40 @@ const canonical = new URL(Astro.url.pathname, base).href;
 const imageUrl = image ? new URL(image, base).href : null;
 const isHome =
 	Astro.url.pathname === "/" || Astro.url.pathname === "/index.html";
-const jsonLd = {
-	"@context": "https://schema.org",
-	"@type": "WebSite",
-	name: site.name,
-	description: site.description,
-	url: new URL("/", base).href,
-};
+const home = new URL("/", base).href;
+const orgId = `${home}#organizacion`;
+/** La organización va en todas las páginas; el WebSite solo en la home; luego los de la página. */
+const graph: Record<string, unknown>[] = [
+	{
+		"@type": "ProfessionalService",
+		"@id": orgId,
+		name: site.name,
+		alternateName: site.fullName,
+		description: site.description,
+		url: home,
+		logo: new URL(site.logo.src, base).href,
+		image: imageUrl ?? undefined,
+		telephone: contact.phone.href.replace("tel:", ""),
+		email: contact.email,
+		areaServed: organization.areaServed,
+		knowsAbout: organization.knowsAbout,
+		address: { "@type": "PostalAddress", addressCountry: "MX" },
+	},
+	...(isHome
+		? [
+				{
+					"@type": "WebSite",
+					name: site.name,
+					description: site.description,
+					url: home,
+					publisher: { "@id": orgId },
+					inLanguage: site.locale,
+				},
+			]
+		: []),
+	...jsonLd,
+];
+const structured = { "@context": "https://schema.org", "@graph": graph };
 ---
 
 <title>{fullTitle}</title>
@@ -81,9 +113,8 @@ const jsonLd = {
 {imageUrl && <meta name="twitter:image:alt" content={imageAlt} />}
 
 {/* JSON-LD from constant site data; "<" is escaped so the JSON can never close the element. */}
-{isHome && (
-	<script
-		type="application/ld+json"
-		set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
-	/>
-)}
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<script
+	type="application/ld+json"
+	set:html={JSON.stringify(structured).replace(/</g, "\\u003c")}
+/>

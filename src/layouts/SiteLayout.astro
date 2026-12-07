@@ -15,6 +15,7 @@
 import { AnimatedThemeToggler } from "../components/AnimatedThemeToggler";
 import CountUp from "../components/CountUp.astro";
 import Effects from "../components/Effects.astro";
+import { pageLabels, pages } from "../content/pages";
 import { contact, footer, header, site } from "../data/site";
 import SiteFooter from "../sections/site-footer/SiteFooter.astro";
 import SiteHeader from "../sections/site-header/SiteHeader.astro";
@@ -27,6 +28,8 @@ export interface Props {
 	imageAlt?: string;
 	type?: "website" | "article";
 	noindex?: boolean;
+	/** Datos estructurados extra de la página (FAQPage, Service, BreadcrumbList…), en JSON-LD. */
+	jsonLd?: Record<string, unknown>[];
 	/** Footer style: the light footer with link columns, or the compact dark one. */
 	footer?: "light" | "dark";
 	/** Leave out the header and footer (auth pages). */
@@ -42,6 +45,16 @@ const {
 	...seo
 } = Astro.props;
 const currentPath = Astro.url.pathname;
+/** Guías y servicios (src/content/pages.ts): columna "Recursos" del footer claro y fila del oscuro. */
+const resources = pages.map((p) => ({ label: p.name, href: p.path }));
+const footerColumns = [
+	...footer.columns,
+	{ title: pageLabels.resources, links: resources },
+];
+const footerShortLinks = [
+	...pages.map((p) => ({ label: p.shortName, href: p.path })),
+	...footer.shortLinks,
+];
 ---
 
 <BaseLayout {...seo}>
@@ -75,6 +88,8 @@ const currentPath = Astro.url.pathname;
 			homeHref={site.homeHref}
 			logo={site.logo}
 			{...footer}
+			columns={footerColumns}
+			shortLinks={footerShortLinks}
 			email={contact.email}
 			address={contact.address}
 			homeLabel={header.labels.home}

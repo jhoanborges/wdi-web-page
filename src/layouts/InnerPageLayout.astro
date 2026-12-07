@@ -1,0 +1,45 @@
+---
+/**
+ * Página interior (guía o servicio) armada desde una entrada de src/content/pages.ts:
+ * PageHero, GuideBody, FaqList y el banner CTA de Cloudy. Lleva el JSON-LD de la página
+ * (artículo o servicio, FAQPage y BreadcrumbList).
+ */
+import CtaBanner from "../cloudy/sections/cta-banner/CtaBanner.astro";
+import {
+	type InnerPage,
+	pageHero,
+	pageJsonLd,
+	pageLabels,
+} from "../content/pages";
+import { cta } from "../data/site";
+import FaqList from "../sections/faq/FaqList.astro";
+import GuideBody from "../sections/guide/GuideBody.astro";
+import PageHero from "../sections/page-hero/PageHero.astro";
+import SiteLayout from "./SiteLayout.astro";
+
+export interface Props {
+	page: InnerPage;
+}
+
+const { page } = Astro.props;
+---
+
+<SiteLayout
+	title={page.seo.title}
+	description={page.seo.description}
+	type={page.kind === "article" ? "article" : "website"}
+	jsonLd={pageJsonLd(page)}
+>
+	<PageHero {...pageHero(page)} />
+	<GuideBody
+		tocLabel={pageLabels.toc}
+		blocks={page.blocks}
+		sources={page.sources.length
+			? { title: pageLabels.sources, items: page.sources }
+			: null}
+	/>
+	<FaqList id="preguntas" {...page.faq} />
+	<div class="cloudy">
+		<CtaBanner title={page.ctaTitle} cta={cta} />
+	</div>
+</SiteLayout>

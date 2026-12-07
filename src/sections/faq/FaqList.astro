@@ -1,0 +1,67 @@
+---
+/**
+ * Preguntas frecuentes: etiqueta y título a la izquierda, acordeón a la derecha (<details>, sin
+ * JavaScript). La página arma el JSON-LD `FAQPage` con las mismas preguntas (faqJsonLd en
+ * src/content/pages.ts). Textos por props.
+ */
+import Emphasis from "../../components/Emphasis.astro";
+
+export interface Props {
+	id?: string;
+	eyebrow: string;
+	/** `*texto*` lleva el énfasis Aurora. */
+	title: string;
+	items: { q: string; a: string }[];
+}
+
+const { id, eyebrow, title, items } = Astro.props;
+---
+
+<section
+	data-section="faq"
+	id={id}
+	class="px-[72px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1e1a1c) max-[1439px]:px-[30px] max-[767px]:px-5"
+>
+	<div
+		class="mx-auto grid max-w-[1296px] grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-12 max-[1439px]:max-w-[940px] max-[900px]:grid-cols-1"
+	>
+		<div>
+			<p
+				class="m-0 mb-[22px] flex items-center gap-[10px] text-[18px] leading-[28px] font-medium text-(--color-brand,#175967)"
+			>
+				<span class="size-2 rounded-full bg-current" aria-hidden="true"></span>
+				{eyebrow}
+			</p>
+			<h2
+				class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[46px] leading-[1.15] font-medium tracking-[-1.5px] max-[767px]:text-[34px]"
+			>
+				<Emphasis text={title} />
+			</h2>
+		</div>
+		<div class="grid gap-3">
+			{items.map((item) => (
+				<details class="faq-item group rounded-[12px] bg-(--color-sunken,#f7f7f8) open:bg-(--color-bg,#ffffff) open:shadow-[inset_0_0_0_1px_var(--color-line,#e4e4e6)]">
+					<summary class="flex cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 text-[18px] leading-[1.4] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#ee5622) [&::-webkit-details-marker]:hidden">
+						{item.q}
+						<span
+							class="grid size-8 shrink-0 place-items-center rounded-full bg-(--color-secondary,#e8e7e9) transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none"
+							aria-hidden="true"
+						>
+							<svg class="size-4" viewBox="0 0 24 24" fill="none">
+								<path
+									d="M12 5v14M5 12h14"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+								/>
+							</svg>
+						</span>
+					</summary>
+					<p class="m-0 px-6 pb-6 text-[17px] leading-[1.65] text-(--color-ink-muted,#4b4749)">
+						{item.a}
+					</p>
+				</details>
+			))}
+		</div>
+	</div>
+</section>

@@ -1,0 +1,126 @@
+---
+/**
+ * Encabezado de las páginas interiores (guías y servicios): migas de pan, etiqueta, título con
+ * énfasis Aurora, entrada, botones y fecha de actualización. Banda gris clara con dos manchas de
+ * color que flotan (fx-drift), como el fondo del hero de la home. Textos por props (src/content/).
+ */
+import Emphasis from "../../components/Emphasis.astro";
+
+export interface Crumb {
+	label: string;
+	href?: string;
+}
+
+export interface Props {
+	crumbs: Crumb[];
+	eyebrow: string;
+	/** Líneas del título; `*texto*` lleva el énfasis Aurora. */
+	title: string[];
+	lead: string;
+	cta: { label: string; href: string };
+	secondary?: { label: string; href: string } | null;
+	/** Texto de la fecha ("Actualizado el 7 de diciembre de 2026"), opcional. */
+	updated?: { label: string; date: string } | null;
+	/** Nombre accesible de las migas de pan. */
+	crumbsLabel: string;
+}
+
+const { crumbs, eyebrow, title, lead, cta, secondary, updated, crumbsLabel } =
+	Astro.props;
+const external = (href: string) => /^https?:\/\//.test(href);
+---
+
+<section
+	data-section="page-hero"
+	class="relative overflow-hidden bg-(--color-sunken,#f7f7f8) px-[72px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1e1a1c) max-[1439px]:px-[30px] max-[767px]:px-5"
+>
+	<div
+		class="fx-drift pointer-events-none absolute -top-40 -right-32 size-[520px] rounded-full bg-(--color-brand-light,#5fb894) opacity-20 blur-[110px]"
+		aria-hidden="true"
+	></div>
+	<div
+		class="fx-drift fx-drift-late pointer-events-none absolute -bottom-48 left-1/3 size-[420px] rounded-full bg-(--color-brand,#175967) opacity-15 blur-[110px]"
+		aria-hidden="true"
+	></div>
+	<div class="relative mx-auto max-w-[1296px] max-[1439px]:max-w-[940px]">
+		<nav aria-label={crumbsLabel}>
+			<ol
+				class="m-0 list-none p-0 text-[14px] leading-[1.6] text-(--color-ink-soft,#7a7678)"
+			>
+				{crumbs.map((crumb, i) => (
+					<li class="inline">
+						{i > 0 && (
+							<span class="mx-2" aria-hidden="true">
+								/
+							</span>
+						)}
+						{crumb.href ? (
+							<a
+								href={crumb.href}
+								class="text-inherit no-underline hover:text-(--color-brand,#175967) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#ee5622)"
+							>
+								{crumb.label}
+							</a>
+						) : (
+							<span aria-current="page" class="text-(--color-ink,#1e1a1c)">
+								{crumb.label}
+							</span>
+						)}
+					</li>
+				))}
+			</ol>
+		</nav>
+		<p
+			class="m-0 mt-10 mb-[22px] flex items-center gap-[10px] text-[18px] leading-[28px] font-medium text-(--color-brand,#175967)"
+		>
+			<span class="size-2 rounded-full bg-current" aria-hidden="true"></span>
+			{eyebrow}
+		</p>
+		<h1
+			class="m-0 max-w-[900px] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[64px] leading-[1.08] font-medium tracking-[-2.5px] max-[1439px]:text-[56px] max-[991px]:text-[46px] max-[767px]:text-[38px] max-[767px]:tracking-[-1.5px]"
+		>
+			{title.map((line, i) =>
+				i === 0 ? (
+					<Emphasis text={line} />
+				) : (
+					[<br class="max-[767px]:hidden" />, " ", <Emphasis text={line} />]
+				),
+			)}
+		</h1>
+		<p
+			class="m-0 mt-7 max-w-[680px] text-[20px] leading-[1.6] text-(--color-ink-muted,#4b4749) max-[767px]:text-[17px]"
+		>
+			{lead}
+		</p>
+		<div class="mt-10 flex flex-wrap items-center gap-4">
+			<a
+				href={cta.href}
+				target={external(cta.href) ? "_blank" : undefined}
+				rel={external(cta.href) ? "noopener" : undefined}
+				class="btn-lime inline-flex h-[54px] items-center rounded-[8px] bg-(--color-night,#1e1a1c) px-6 text-[16px] font-medium text-white no-underline hover:bg-[color-mix(in_srgb,var(--color-night,#1e1a1c)_78%,white)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#ee5622) dark:bg-(--color-ink,#f2f0f1) dark:text-(--color-bg,#1e1a1c) dark:hover:bg-[color-mix(in_srgb,var(--color-ink,#f2f0f1)_80%,var(--color-bg,#1e1a1c))]"
+			>
+				{cta.label}
+			</a>
+			{secondary && (
+				<a
+					href={secondary.href}
+					class="inline-flex h-[54px] items-center rounded-[8px] bg-(--color-secondary,#e8e7e9) px-6 text-[16px] font-medium text-(--color-ink,#1e1a1c) no-underline transition-colors duration-300 hover:bg-(--color-brand,#175967) hover:text-(--color-brand-ink,#ffffff) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#ee5622)"
+				>
+					{secondary.label}
+				</a>
+			)}
+		</div>
+		{updated && (
+			<p class="m-0 mt-8 text-[14px] text-(--color-ink-soft,#7a7678)">
+				{updated.label}{" "}
+				<time datetime={updated.date}>
+					{new Date(`${updated.date}T12:00:00`).toLocaleDateString("es-MX", {
+						day: "numeric",
+						month: "long",
+						year: "numeric",
+					})}
+				</time>
+			</p>
+		)}
+	</div>
+</section>

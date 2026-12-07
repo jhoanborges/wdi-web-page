@@ -1,0 +1,203 @@
+---
+/**
+ * Cuerpo de las guías y páginas de servicio: índice fijo a la izquierda (escritorio) y bloques
+ * de contenido a la derecha. Cada bloque lleva título (h2, con énfasis `*texto*`), párrafos y,
+ * si hace falta, viñetas con check, pasos numerados, tarjetas o una nota destacada. Al final,
+ * las fuentes citadas.
+ *
+ * En los párrafos se pueden poner enlaces con la sintaxis `[texto](/ruta)`.
+ * Textos por props desde src/content/pages.ts.
+ */
+import Emphasis from "../../components/Emphasis.astro";
+
+export interface GuideBlock {
+	id: string;
+	title: string;
+	paragraphs?: string[];
+	bullets?: string[];
+	steps?: { title: string; text: string }[];
+	cards?: { title: string; text: string }[];
+	note?: string;
+}
+
+export interface Props {
+	tocLabel: string;
+	blocks: GuideBlock[];
+	sources?: { title: string; items: { label: string; href: string }[] } | null;
+}
+
+const { tocLabel, blocks, sources } = Astro.props;
+
+/** Parte un texto en trozos de texto y enlaces `[texto](href)`. */
+const parts = (text: string) => {
+	const out: { text: string; href?: string }[] = [];
+	const re = /\[([^\]]+)\]\(([^)]+)\)/g;
+	let last = 0;
+	for (const match of text.matchAll(re)) {
+		if (match.index > last) out.push({ text: text.slice(last, match.index) });
+		out.push({ text: match[1], href: match[2] });
+		last = match.index + match[0].length;
+	}
+	if (last < text.length) out.push({ text: text.slice(last) });
+	return out;
+};
+const plain = (text: string) => text.replace(/\*/g, "");
+const LINK =
+	"font-medium text-(--color-brand,#175967) underline decoration-1 underline-offset-[3px] hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#ee5622)";
+---
+
+<section
+	data-section="guide-body"
+	class="px-[72px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1e1a1c) max-[1439px]:px-[30px] max-[767px]:px-5"
+>
+	<div
+		class="mx-auto grid max-w-[1296px] grid-cols-[240px_minmax(0,1fr)] gap-x-20 max-[1439px]:max-w-[940px] max-[1439px]:gap-x-12 max-[1023px]:grid-cols-1"
+	>
+		<nav aria-label={tocLabel} class="max-[1023px]:hidden">
+			<div class="sticky top-[120px]">
+				<p
+					class="m-0 mb-4 text-[14px] font-medium tracking-[0.04em] text-(--color-ink-soft,#7a7678) uppercase"
+				>
+					{tocLabel}
+				</p>
+				<ol
+					class="m-0 grid list-none gap-1 border-l border-(--color-line,#e4e4e6) p-0"
+				>
+					{blocks.map((block) => (
+						<li>
+							<a
+								href={`#${block.id}`}
+								class="-ml-px block border-l-2 border-transparent py-[6px] pl-4 text-[15px] leading-[1.4] text-(--color-ink-muted,#4b4749) no-underline transition-colors hover:border-(--color-brand,#175967) hover:text-(--color-brand,#175967) focus-visible:outline-2 focus-visible:outline-(--color-accent,#ee5622)"
+							>
+								{plain(block.title)}
+							</a>
+						</li>
+					))}
+				</ol>
+			</div>
+		</nav>
+
+		<div class="min-w-0 max-w-[760px]">
+			{blocks.map((block, b) => (
+				<article
+					id={block.id}
+					class:list={["scroll-mt-[110px]", b > 0 && "mt-20 max-[767px]:mt-14"]}
+				>
+					<h2 class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[38px] leading-[1.15] font-medium tracking-[-1.2px] max-[767px]:text-[30px]">
+						<Emphasis text={block.title} />
+					</h2>
+					{block.paragraphs?.map((paragraph) => (
+						<p class="m-0 mt-5 text-[18px] leading-[1.7] text-(--color-ink-muted,#4b4749) max-[767px]:text-[16px]">
+							{parts(paragraph).map((part) =>
+								part.href ? (
+									<a href={part.href} class={LINK}>
+										{part.text}
+									</a>
+								) : (
+									part.text
+								),
+							)}
+						</p>
+					))}
+					{block.bullets && (
+						<ul class="m-0 mt-6 grid list-none gap-3 p-0">
+							{block.bullets.map((bullet) => (
+								<li class="flex gap-3 text-[17px] leading-[1.6]">
+									<svg
+										class="mt-[3px] size-5 shrink-0 text-(--color-brand,#175967)"
+										viewBox="0 0 24 24"
+										fill="none"
+										aria-hidden="true"
+									>
+										<path
+											d="m5 12.5 4.5 4.5L19 7.5"
+											stroke="currentColor"
+											stroke-width="2.2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										/>
+									</svg>
+									<span>
+										{parts(bullet).map((part) =>
+											part.href ? (
+												<a href={part.href} class={LINK}>
+													{part.text}
+												</a>
+											) : (
+												part.text
+											),
+										)}
+									</span>
+								</li>
+							))}
+						</ul>
+					)}
+					{block.steps && (
+						<ol class="m-0 mt-8 grid list-none gap-4 p-0">
+							{block.steps.map((step, i) => (
+								<li class="fx-lift flex gap-5 rounded-[12px] bg-(--color-sunken,#f7f7f8) p-6">
+									<span
+										class="grid size-10 shrink-0 place-items-center rounded-full bg-(--color-brand,#175967) text-[15px] font-semibold text-(--color-brand-ink,#ffffff) tabular-nums"
+										aria-hidden="true"
+									>
+										{i + 1}
+									</span>
+									<div>
+										<h3 class="m-0 text-[19px] leading-[1.35] font-semibold">
+											{step.title}
+										</h3>
+										<p class="m-0 mt-2 text-[16px] leading-[1.6] text-(--color-ink-muted,#4b4749)">
+											{step.text}
+										</p>
+									</div>
+								</li>
+							))}
+						</ol>
+					)}
+					{block.cards && (
+						<ul class="m-0 mt-8 grid list-none grid-cols-2 gap-4 p-0 max-[767px]:grid-cols-1">
+							{block.cards.map((card) => (
+								<li class="fx-lift rounded-[12px] border border-(--color-line,#e4e4e6) bg-(--color-bg,#ffffff) p-6">
+									<h3 class="m-0 text-[19px] leading-[1.35] font-semibold">
+										{card.title}
+									</h3>
+									<p class="m-0 mt-2 text-[16px] leading-[1.6] text-(--color-ink-muted,#4b4749)">
+										{card.text}
+									</p>
+								</li>
+							))}
+						</ul>
+					)}
+					{block.note && (
+						<p class="m-0 mt-8 rounded-[12px] border-l-4 border-(--color-brand,#175967) bg-(--color-sunken,#f7f7f8) py-5 pr-6 pl-5 text-[16px] leading-[1.6]">
+							{parts(block.note).map((part) =>
+								part.href ? (
+									<a href={part.href} class={LINK}>
+										{part.text}
+									</a>
+								) : (
+									part.text
+								),
+							)}
+						</p>
+					)}
+				</article>
+			))}
+
+			{sources && (
+				<aside class="mt-20 border-t border-(--color-line,#e4e4e6) pt-8">
+					<h2 class="m-0 text-[16px] font-semibold">{sources.title}</h2>
+					<ul class="m-0 mt-4 grid list-none gap-2 p-0 text-[15px]">
+						{sources.items.map((item) => (
+							<li>
+								<a href={item.href} class={LINK} rel="noopener" target="_blank">
+									{item.label}
+								</a>
+							</li>
+						))}
+					</ul>
+				</aside>
+			)}
+		</div>
+	</div>
+</section>
