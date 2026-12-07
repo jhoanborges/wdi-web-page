@@ -65,6 +65,9 @@
 }
 
 .fx-lift {
+	/* Para el foco de luz (::after, más abajo). */
+	position: relative;
+	isolation: isolate;
 	transition:
 		transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
 		box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -173,12 +176,7 @@
 	overflow: hidden;
 }
 
-/* Foco de luz de las tarjetas. */
-.fx-lift {
-	position: relative;
-	isolation: isolate;
-}
-
+/* Foco de luz de las tarjetas (posición y aislamiento en la regla .fx-lift de arriba). */
 .fx-lift::after {
 	content: "";
 	position: absolute;
