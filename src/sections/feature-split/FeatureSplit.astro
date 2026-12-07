@@ -1,0 +1,229 @@
+---
+/**
+ * Feature split: a product mockup on a grainy gradient card beside an eyebrow, a heading,
+ * a paragraph, an optional button and optional mini features. Three mockups (booking,
+ * payment, leads), media on the left or right; stacked with the mockup first below 992px.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (a React island) fades the media and the copy up as they scroll in.
+ */
+
+import CtaButton from "./CtaButton.astro";
+import {
+	defaultBooking,
+	defaultLeads,
+	defaultPayment,
+	defaultText,
+	defaultTitle,
+} from "./content";
+import MockBooking from "./MockBooking.astro";
+import MockLeads from "./MockLeads.astro";
+import MockPayment from "./MockPayment.astro";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+import { DISPLAY, layouts, mockupBox, STAGE_SCALE, textWidth } from "./styles";
+import type {
+	BookingMock,
+	EyebrowIcon,
+	Feature,
+	LeadsMock,
+	Link,
+	PaymentMock,
+} from "./types";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Heading element for the title. */
+	headingLevel?: "h2" | "h3";
+	/** Which product mockup the media card shows. */
+	mockup?: "booking" | "payment" | "leads";
+	/** Media position: "left-wide" (media left, wide gap), "left" (media left) or "right". */
+	layout?: "left-wide" | "left" | "right";
+	/** Add the 112px top padding (for the first split after a hero or logo row). */
+	padTop?: boolean;
+	/** Small coloured label above the title; empty hides it. */
+	eyebrow?: string;
+	eyebrowIcon?: EyebrowIcon;
+	/** Title lines (each string is one line on desktop). */
+	title?: string[];
+	text?: string;
+	/** Button under the paragraph; null hides it. */
+	cta?: Link | null;
+	/** Mini features under the button (icon, title, text); empty hides them. */
+	features?: Feature[];
+	/** Copy and people of the booking mockup. */
+	booking?: BookingMock;
+	/** Copy and people of the payment mockup. */
+	payment?: PaymentMock;
+	/** Copy and people of the leads mockup. */
+	leads?: LeadsMock;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h2",
+	mockup = "booking",
+	layout = "left-wide",
+	padTop = false,
+	eyebrow = "Schedule in Seconds",
+	eyebrowIcon = "chat",
+	title = defaultTitle,
+	text = defaultText,
+	cta = null,
+	features = [],
+	booking = defaultBooking,
+	payment = defaultPayment,
+	leads = defaultLeads,
+	class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const box = mockupBox[mockup];
+const eyebrowIcons: Record<EyebrowIcon, string> = {
+	chat: "M4 4h16v12H9l-5 4V4Zm4 5h8M8 12h5",
+	card: "M3 6h18v12H3V6Zm0 4h18M7 15h3",
+};
+const featureIcons = {
+	copy: "M10 3h14a3 3 0 0 1 3 3v14M7 8h14a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z",
+	card: "M5 8h24a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Zm-2 6h28M9 20h2m3 0h2",
+} as const;
+---
+
+<section
+	class:list={[
+		"bg-(--color-bg,#ffffff) px-[72px] pb-[112px] text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) max-[1439px]:px-[30px] max-[991px]:pb-[80px] max-[767px]:px-[45px] max-[767px]:pb-[60px]",
+		padTop && "pt-[112px] max-[991px]:pt-[80px] max-[767px]:pt-[60px]",
+		className,
+	]}
+	data-section="flowy-feature-split"
+	id={id}
+>
+	<div
+		class:list={[
+			"mx-auto grid max-w-[1296px] items-center max-[1439px]:max-w-[940px] max-[991px]:max-w-none max-[991px]:grid-cols-1 max-[991px]:gap-y-[40px]",
+			layouts[layout],
+		]}
+	>
+		<div
+			class:list={[
+				"relative max-[991px]:order-first max-[991px]:mx-auto",
+				layout === "right" && "order-last",
+				box.frame,
+				reveal.rise,
+			]}
+			data-enter
+			aria-hidden="true"
+		>
+			<div class:list={[STAGE_SCALE, box.stage]}>
+				{mockup === "booking" && <MockBooking data={booking} />}
+				{mockup === "payment" && <MockPayment data={payment} />}
+				{mockup === "leads" && <MockLeads data={leads} />}
+			</div>
+		</div>
+		<div
+			class="min-w-0 max-[991px]:mx-auto max-[991px]:max-w-[467px] max-[991px]:text-center"
+		>
+			{eyebrow && (
+				<p
+					class:list={[
+						"m-0 mb-[26px] flex items-center gap-[11px] text-[18px] leading-[28px] font-medium text-(--color-accent,#ee5622) max-[991px]:justify-center",
+						reveal.rise,
+					]}
+					data-enter
+					data-stagger="copy"
+				>
+					<svg
+						class="size-5"
+						viewBox="0 0 24 24"
+						fill="none"
+						aria-hidden="true"
+					>
+						<path
+							d={eyebrowIcons[eyebrowIcon]}
+							stroke="currentColor"
+							stroke-width="1.6"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+					{eyebrow}
+				</p>
+			)}
+			<Heading
+				class:list={[
+					"m-0 text-[56px] leading-[1.2] font-medium tracking-[-2px] max-[1439px]:text-[52px] max-[991px]:text-[46px] max-[767px]:text-[42px]",
+					DISPLAY,
+					reveal.rise,
+				]}
+				data-enter
+				data-stagger="copy"
+			>
+				{title.map((line, i) =>
+					i === 0 ? line : [<br class="max-[1439px]:hidden" />, " ", line],
+				)}
+			</Heading>
+			{text && (
+				<p
+					class:list={[
+						"m-0 mt-[26px] text-[18px] leading-[1.8] max-[991px]:mx-auto",
+						textWidth[layout],
+						reveal.rise,
+					]}
+					data-enter
+					data-stagger="copy"
+				>
+					{text}
+				</p>
+			)}
+			{cta && (
+				<div
+					class:list={["mt-[31px]", reveal.rise]}
+					data-enter
+					data-stagger="copy"
+				>
+					<CtaButton label={cta.label} href={cta.href} />
+				</div>
+			)}
+			{features.length > 0 && (
+				<ul
+					class:list={[
+						"m-0 mt-[94px] grid list-none grid-cols-[repeat(2,229px)] gap-x-[56px] p-0 max-[1439px]:mt-[70px] max-[1439px]:grid-cols-[repeat(2,207px)] max-[991px]:justify-center max-[991px]:text-left max-[767px]:mt-[40px] max-[767px]:grid-cols-1 max-[767px]:gap-y-[37px]",
+						reveal.rise,
+					]}
+					role="list"
+					data-enter
+					data-stagger="copy"
+				>
+					{features.map((f) => (
+						<li data-item="feature">
+							{f.icon && (
+								<svg
+									class="size-[34px] text-(--color-accent,#ee5622)"
+									viewBox="0 0 34 34"
+									fill="none"
+									aria-hidden="true"
+								>
+									<path
+										d={featureIcons[f.icon]}
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									/>
+								</svg>
+							)}
+							<h3 class="m-0 mt-4 text-[18px] leading-[28px] font-semibold">
+								{f.title}
+							</h3>
+							<p class="m-0 mt-2 text-[16px] leading-[1.7]">{f.text}</p>
+						</li>
+					))}
+				</ul>
+			)}
+		</div>
+	</div>
+	<SectionMotion client:idle />
+</section>

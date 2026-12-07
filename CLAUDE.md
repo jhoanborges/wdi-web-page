@@ -14,14 +14,18 @@ Lema: "Crecer a través de la innovación". Idioma del sitio: español (es-MX).
 
 **El sitio actual es solo referencia.** El sitio nuevo se construye desde cero. Se conserva la identidad: verde bosque, acentos azul/salvia/naranja, logo y tono. El layout no se copia. El contenido se puede reescribir.
 
-**Secciones:** ya están reconstruidas en una primera versión. El diseño se va a cambiar después.
+**Secciones:** la landing está vacía. Los textos de la v1 están en `docs/contenido-landing.md`.
 
 ## Estructura
 
-- `src/pages/index.astro` arma la página con `src/components/*.astro`: Header, Hero, About, Services, Signals, Process, Values, Contact y Footer.
-- `src/layouts/Layout.astro` contiene el `<head>` (SEO, favicons, fuentes) y el script de reveal.
-- `src/data/site.ts` guarda todo el contenido y textos. Los componentes no llevan textos escritos a mano.
-- `src/styles/global.css` contiene la base y las utilidades (`.wrap`, `.section`, `.eyebrow`, `.btn`, `.reveal`) e importa `tokens.css`.
+- `src/pages/index.astro` es la home del template **Flowy** (MIT, `/home/megatron/Downloads/flowy-astro-template-main`, demo https://flowy.aymu.dev). Usa `SiteLayout` y las secciones de `src/sections/<nombre>/`. Los textos están en `src/content/home.ts`.
+- `src/layouts/BaseLayout.astro` (head vía `src/components/SeoHead.astro`, skip link) y `SiteLayout.astro` (header y footer).
+- `src/data/site.ts` guarda la configuración (`site`) y los textos. Los componentes no llevan textos escritos a mano.
+- `docs/contenido-landing.md`: todos los textos de la landing v1 (fuente de contenido para la nueva).
+- Design system de Flowy: tokens en `src/styles/theme.css` (Tailwind v4 `@theme static`), base en `src/styles/global.css`. `src/styles/tokens.css` y `DESIGN.md` son el sistema anterior de WDI y no se usan en la home.
+- Fotos: `src/data/photos.ts` apunta a `public/images/flowy/*.webp` (originales en `public/images/originals/flowy/`). Créditos en `docs/flowy-photo-credits.md`.
+- Configuración del template (marca, menú, footer, contacto): `src/data/site.ts`.
+- Dark mode: clase `.dark` en `<html>`, puesta por el script inline de `BaseLayout.astro` (sigue al sistema hasta que el usuario elige; la elección va en `localStorage.theme`). Tokens oscuros en `:root.dark` de `theme.css`. Botón: `src/components/AnimatedThemeToggler.tsx` (Magic UI), pasado al header por el slot `actions` desde `SiteLayout`. Sobre `bg-ink` usa `text-bg`, no `text-on-night` (en oscuro ambos son claros).
 - `src/pages/site.webmanifest.ts` genera el manifest a partir de las variables de entorno.
 
 ## Variables de entorno (obligatorio)
@@ -34,7 +38,7 @@ Lema: "Crecer a través de la innovación". Idioma del sitio: español (es-MX).
 
 ## Stack
 
-- Astro 7 (`src/pages`, componentes `.astro`).
+- Astro 7 (`src/pages`, componentes `.astro`), Tailwind CSS v4 (`@tailwindcss/vite`) y React 19 (`@astrojs/react`) para las islas del template.
 - Yarn 4, fijado en `.yarn/releases` con `nodeLinker: node-modules`. No uses npm ni pnpm.
 - Biome 2 para lint y formato, con soporte HTML/Astro activado. Indentación con tabs y comillas dobles.
 

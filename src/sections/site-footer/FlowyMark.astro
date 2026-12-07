@@ -1,0 +1,28 @@
+---
+/**
+ * The Flowy mark: eight rounded petals around an open centre, drawn in the accent orange.
+ * Size it with classes (h-[30px] w-[30px]); the colour reads --color-accent with a fallback.
+ */
+export interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+const petals = [0, 45, 90, 135, 180, 225, 270, 315];
+---
+
+<svg
+	class:list={["shrink-0 fill-(--color-accent,#ee5622)", className]}
+	viewBox="0 0 32 32"
+	width="32"
+	height="32"
+	aria-hidden="true"
+>
+	{petals.map((a) => (
+		<path
+			d="M16 13.2c-1.9 0-3.1-2.2-3.1-5.2S14.1 1.6 16 1.6s3.1 3.4 3.1 6.4-1.2 5.2-3.1 5.2Z"
+			transform={`rotate(${a} 16 16)`}
+		/>
+	))}
+	<circle cx="16" cy="16" r="2.1"></circle>
+</svg>

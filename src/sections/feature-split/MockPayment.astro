@@ -1,0 +1,113 @@
+---
+/**
+ * Payment mockup on a 492 × 452 stage: a receipt card with a dark title bar, a payer,
+ * three rows and a note, an indigo spark and a white wave across the bottom.
+ */
+import Avatar from "./Avatar.astro";
+import Grain from "./Grain.astro";
+import { CARD, GRADIENT, SKELETON } from "./styles";
+import type { PaymentMock } from "./types";
+
+export interface Props {
+	data: PaymentMock;
+}
+
+const { data } = Astro.props;
+const ROW =
+	"flex h-[27.5px] items-center justify-between text-[14px] leading-[20px] font-semibold";
+---
+
+<div class:list={["absolute inset-0 overflow-hidden rounded-[16px]", GRADIENT]}>
+	<Grain id="flowy-grain-payment" />
+	<div
+		class:list={[
+			"absolute top-[57px] left-[78px] h-[340px] w-[339px] overflow-hidden",
+			CARD,
+		]}
+	>
+		<div
+			class="flex h-[47px] items-center justify-between bg-(--color-night,#1e1a1c) px-[17px]"
+		>
+			<span class="text-[18px] leading-[24px] font-semibold text-white"
+				>{data.title}</span
+			>
+			<span
+				class="text-[14px] leading-[20px] text-(--color-on-night-muted,#bcbdbf)"
+				>{data.date}</span
+			>
+		</div>
+		<div class="flex items-center gap-[15px] pt-[21px] pl-[24px]">
+			<Avatar person={data.person} size={50} class="size-[50px]" />
+			<span class="-mt-[6px]">
+				<span class="block text-[16px] leading-[22px] font-semibold"
+					>{data.person.name}</span
+				>
+				<span class:list={["mt-[8px] w-[55px]", SKELETON]}></span>
+			</span>
+		</div>
+		<div
+			class="mx-[19px] mt-[27px] border-t border-(--color-line,#e4e4e6) pt-[17px]"
+		>
+			<div class={ROW}>
+				<span>{data.amountLabel}</span>
+				<span class="text-[16px] font-bold">{data.amount}</span>
+			</div>
+			<div class={ROW}>
+				<span>{data.verifiedLabel}</span>
+				<svg class="size-[16px]" viewBox="0 0 16 16" aria-hidden="true">
+					<circle
+						cx="8"
+						cy="8"
+						r="8"
+						class="fill-(--color-success,#22c55e)"
+					></circle>
+					<path
+						d="m4.6 8.2 2.2 2.2 4.6-4.6"
+						fill="none"
+						stroke="#fff"
+						stroke-width="1.8"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					></path>
+				</svg>
+			</div>
+			<div class={ROW}>
+				<span>{data.idLabel}</span>
+				<span class:list={["w-[92px]", SKELETON]}></span>
+			</div>
+			<p
+				class="mt-[13px] rounded-[6px] bg-(--color-sunken,#f7f7f8) px-[17px] py-[11px] text-[13px] leading-[17px] text-(--color-ink-muted,#4b4749)"
+			>
+				<strong class="font-bold text-(--color-ink,#1e1a1c)"
+					>{data.noteLabel}</strong
+				>{" "}
+				{data.note}
+			</p>
+		</div>
+	</div>
+	<svg
+		class="absolute top-[380px] left-0 w-[492px] text-white"
+		viewBox="0 0 492 80"
+		fill="none"
+	>
+		<path
+			d="M-6 22c96-8 196-10 300-12L112 48c140-6 270-2 386 18"
+			stroke="currentColor"
+			stroke-width="10"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		></path>
+	</svg>
+</div>
+<svg
+	class="absolute top-[29px] left-[420px] w-[34px] text-(--color-indigo,#4040ff)"
+	viewBox="0 0 34 36"
+	fill="none"
+>
+	<path
+		d="M6 2 4 14M20 6l-8 12M14 26l18 4"
+		stroke="currentColor"
+		stroke-width="3"
+		stroke-linecap="round"
+	></path>
+</svg>

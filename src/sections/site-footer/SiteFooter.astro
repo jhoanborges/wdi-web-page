@@ -1,0 +1,237 @@
+---
+/**
+ * Site footer in two variants.
+ *
+ * "light" (inner pages): logo and a short blurb at the left, three link columns at the right, a
+ * hairline, then the copyright with the legal links.
+ * "dark" (home): a dark band with the logo, a large two-line tagline, the address and email with
+ * icons at the right, a hairline, then a short link row and the copyright.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * No JavaScript.
+ */
+
+import {
+	defaultBlurb,
+	defaultColumns,
+	defaultLegal,
+	defaultShortLinks,
+	defaultTagline,
+	type Link,
+	type LinkColumn,
+} from "./content";
+import FlowyMark from "./FlowyMark.astro";
+
+export interface Props {
+	/** "light" with link columns (inner pages) or the "dark" band with tagline and contact (home). */
+	variant?: "light" | "dark";
+	/** Brand name next to the logo mark. */
+	brand?: string;
+	/** Logo link target. */
+	homeHref?: string;
+	/** Short text under the logo (light). */
+	blurb?: string;
+	/** Large tagline (dark); breaks into two lines at about 20 characters. */
+	tagline?: string;
+	/** Link columns (light). */
+	columns?: LinkColumn[];
+	/** Short link row at the bottom (dark). */
+	shortLinks?: Link[];
+	/** Links next to the copyright (light). */
+	legal?: Link[];
+	/** Copyright line. */
+	copyright?: string;
+	/** Contact email (dark); empty hides it. */
+	email?: string;
+	/** Address lines (dark); empty hides it. */
+	address?: string[];
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	variant = "light",
+	brand = "Flowy",
+	homeHref = "/",
+	blurb = defaultBlurb,
+	tagline = defaultTagline,
+	columns = defaultColumns,
+	shortLinks = defaultShortLinks,
+	legal = defaultLegal,
+	copyright = `© ${new Date().getFullYear()} ${brand}. All rights reserved.`,
+	email = "hello@example.com",
+	address = ["4140 Parker Rd. Allentown,", "New Mexico 31134, USA"],
+	class: className,
+} = Astro.props;
+
+const sans =
+	"font-(family-name:--font-sans,ui-sans-serif,system-ui,-apple-system,Segoe_UI,Roboto,sans-serif)";
+const display =
+	"font-(family-name:--font-display,ui-sans-serif,system-ui,-apple-system,Segoe_UI,Roboto,sans-serif)";
+const focus =
+	"focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#ee5622)";
+const lightLink = `text-(--color-ink,#1e1a1c) no-underline [transition:color_0.2s] motion-reduce:duration-0! hover:text-(--color-indigo,#4040ff) ${focus}`;
+const darkLink = `text-(--color-on-night,#ffffff) no-underline [transition:color_0.2s] motion-reduce:duration-0! hover:text-(--color-lime,#e6ff7f) ${focus}`;
+const icon =
+	"fill-none stroke-current stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]";
+---
+
+{variant === "dark" ? (
+	<footer
+		class:list={[
+			"bg-(--color-night,#1e1a1c) text-(--color-on-night,#ffffff)",
+			sans,
+			className,
+		]}
+		data-section="flowy-site-footer"
+		data-variant="dark"
+	>
+		<div class="mx-auto max-w-[1440px] px-[72px] pt-[91px] pb-[54px] max-[1279px]:px-10 max-[809px]:px-[30px] max-[809px]:pt-16 max-[809px]:pb-10">
+			<div class="flex items-end justify-between gap-10 max-[809px]:flex-col max-[809px]:items-start">
+				<div>
+					<a
+						class={`inline-flex items-center gap-1 text-inherit no-underline ${focus}`}
+						href={homeHref}
+						aria-label={`${brand} home`}
+					>
+						<FlowyMark class="h-[22px] w-[22px]" />
+						<span
+							class={`${display} text-[20px] leading-7 font-semibold tracking-[-0.01em]`}
+						>
+							{brand}
+						</span>
+					</a>
+					<p
+						class={`mx-0 mt-6 mb-0 max-w-[532px] ${display} text-[56px] leading-[1.2] font-medium tracking-[-2px] text-balance max-[809px]:text-[40px] max-[809px]:tracking-[-1.5px]`}
+					>
+						{tagline}
+					</p>
+				</div>
+				<ul
+					class="m-0 grid list-none gap-6 p-0 pb-[2px] text-[18px] leading-[1.8]"
+					role="list"
+				>
+					{address.length > 0 && (
+						<li class="flex gap-5">
+							<svg
+								viewBox="0 0 16 19"
+								width="16"
+								height="19"
+								aria-hidden="true"
+								class={`${icon} mt-[7px] shrink-0 text-(--color-on-night-muted,#bcbdbf)`}
+							>
+								<path d="M8 18s6.2-5.6 6.2-10.4a6.2 6.2 0 1 0-12.4 0C1.8 12.4 8 18 8 18Z" />
+								<circle cx="8" cy="7.6" r="2.3" />
+							</svg>
+							<address class="max-w-[245px] not-italic">
+								{address.map((line) => (
+									<span class="block">{line}</span>
+								))}
+							</address>
+						</li>
+					)}
+					{email && (
+						<li class="flex items-center gap-4">
+							<svg
+								viewBox="0 0 18 17"
+								width="18"
+								height="17"
+								aria-hidden="true"
+								class={`${icon} shrink-0 text-(--color-on-night-muted,#bcbdbf)`}
+							>
+								<rect x="1.5" y="2.5" width="15" height="12" rx="2" />
+								<path d="m2 4 7 5.5L16 4" />
+							</svg>
+							<a class={darkLink} href={`mailto:${email}`}>
+								{email}
+							</a>
+						</li>
+					)}
+				</ul>
+			</div>
+			<div class="mt-20 h-px bg-[color-mix(in_srgb,var(--color-on-night,#ffffff)_14%,transparent)] max-[809px]:mt-12" />
+			<div class="mt-[50px] flex items-center justify-between gap-6 max-[809px]:mt-8 max-[809px]:flex-col max-[809px]:items-start">
+				<ul
+					class="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0 text-[16px] leading-6"
+					role="list"
+				>
+					{shortLinks.map((l) => (
+						<li class="min-w-[86px]">
+							<a class={darkLink} href={l.href}>
+								{l.label}
+							</a>
+						</li>
+					))}
+				</ul>
+				<p class="m-0 text-[16px] leading-[1.7]">{copyright}</p>
+			</div>
+		</div>
+	</footer>
+) : (
+	<footer
+		class:list={[
+			"bg-(--color-bg,#ffffff) text-(--color-ink,#1e1a1c)",
+			sans,
+			className,
+		]}
+		data-section="flowy-site-footer"
+		data-variant="light"
+	>
+		<div class="mx-auto max-w-[1440px] px-[72px] pt-[107px] pb-[26px] max-[1279px]:px-10 max-[809px]:px-[30px] max-[809px]:pt-[60px] max-[809px]:pb-10">
+			<div class="grid grid-cols-[1fr_230px_230px_252px] max-[1199px]:grid-cols-[1fr_repeat(3,190px)] max-[1023px]:grid-cols-3 max-[1023px]:gap-y-12 max-[809px]:grid-cols-1 max-[809px]:gap-y-10">
+				<div class="max-[1023px]:col-span-full">
+					<a
+						class={`inline-flex items-center gap-[8px] text-(--color-ink,#1e1a1c) no-underline ${focus}`}
+						href={homeHref}
+						aria-label={`${brand} home`}
+					>
+						<FlowyMark class="h-[40px] w-[40px]" />
+						<span
+							class={`${display} text-[36px] leading-[49px] font-semibold tracking-[-0.02em]`}
+						>
+							{brand}
+						</span>
+					</a>
+					<p class="mx-0 mt-[25px] mb-0 max-w-[324px] text-[16px] leading-[1.7]">
+						{blurb}
+					</p>
+				</div>
+				{columns.map((col) => (
+					<nav aria-label={col.title}>
+						<p class="m-0 text-[16px] leading-6 font-medium text-(--color-ink-soft,#7a7678)">
+							{col.title}
+						</p>
+						<ul
+							class="m-0 mt-[50px] grid list-none gap-5 p-0 text-[16px] leading-6 font-medium max-[809px]:mt-[30px] max-[809px]:gap-[18px]"
+							role="list"
+						>
+							{col.links.map((l) => (
+								<li>
+									<a class={lightLink} href={l.href}>
+										{l.label}
+									</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				))}
+			</div>
+			<div class="mt-[110px] h-px bg-(--color-line,#e4e4e6) max-[809px]:mt-[82px]" />
+			<div class="mt-[38px] flex items-center justify-between gap-4 text-[14px] leading-5 max-[809px]:mt-[26px] max-[809px]:flex-col max-[809px]:gap-6 max-[809px]:text-center">
+				<p class="m-0">{copyright}</p>
+				<ul
+					class="m-0 flex list-none flex-wrap gap-x-10 gap-y-2 p-0 max-[809px]:flex-col max-[809px]:items-center max-[809px]:gap-4"
+					role="list"
+				>
+					{legal.map((l) => (
+						<li>
+							<a class={lightLink} href={l.href}>
+								{l.label}
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</div>
+	</footer>
+)}

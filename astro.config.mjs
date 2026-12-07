@@ -1,11 +1,29 @@
 // @ts-check
+import react from "@astrojs/react";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, envField } from "astro/config";
+import { loadEnv } from "vite";
+
+const { APP_URL } = loadEnv(
+	process.env.NODE_ENV ?? "development",
+	process.cwd(),
+	"APP_",
+);
 
 const pub = (/** @type {Record<string, unknown>} */ opts = {}) =>
 	envField.string({ context: "client", access: "public", ...opts });
 
 // https://astro.build/config
 export default defineConfig({
+	// URL de producción para canonical y Open Graph (APP_URL en .env.local).
+	site: APP_URL,
+	output: "static",
+	// React para las islas interactivas del template Flowy (menús, reveals, acordeones).
+	integrations: [react()],
+	trailingSlash: "ignore",
+	vite: {
+		plugins: [tailwindcss()],
+	},
 	env: {
 		// Valores en .env.local (plantilla: .env.example)
 		schema: {

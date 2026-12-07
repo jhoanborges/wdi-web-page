@@ -1,0 +1,267 @@
+---
+/**
+ * Remote split: an eyebrow and a headline at the top of the left column and two check items
+ * at its foot; on the right a grainy gradient card with a white progress card, a dark profile
+ * card, a white sparkle and a white scribble. Stacked with the mockup first below 992px.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (a React island) fades the mockup and the copy up as they scroll in.
+ */
+
+import {
+	defaultItems,
+	defaultProfile,
+	defaultProgress,
+	defaultTitle,
+} from "./content";
+import Grain from "./Grain.astro";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+import { DISPLAY, GRADIENT, SKELETON_DARK } from "./styles";
+import type { ProfileCard, ProgressCard } from "./types";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Heading element for the title. */
+	headingLevel?: "h2" | "h3";
+	/** Small coloured label above the title; empty hides it. */
+	eyebrow?: string;
+	/** Title lines (each string is one line on desktop). */
+	title?: string[];
+	/** Check items at the foot of the copy column. */
+	items?: string[];
+	/** The progress card in the mockup. */
+	progress?: ProgressCard;
+	/** The dark profile card in the mockup. */
+	profile?: ProfileCard;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h2",
+	eyebrow = "Work From Anywhere",
+	title = defaultTitle,
+	items = defaultItems,
+	progress = defaultProgress,
+	profile = defaultProfile,
+	class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const fill = Math.max(0, Math.min(100, progress.progress));
+const rowBars = ["w-[69px]", "w-[41px]", "w-[41px]"];
+---
+
+<section
+	class:list={[
+		"bg-(--color-bg,#ffffff) px-[72px] pt-[113px] pb-[112px] text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) max-[1439px]:px-[30px] max-[1439px]:py-[100px] max-[991px]:py-[80px] max-[767px]:px-[45px] max-[767px]:py-[60px]",
+		className,
+	]}
+	data-section="flowy-remote-split"
+	id={id}
+>
+	<div
+		class="mx-auto grid max-w-[1296px] grid-cols-[minmax(0,597px)_518px] gap-x-[173px] max-[1439px]:max-w-[940px] max-[1439px]:grid-cols-[minmax(0,1fr)_456px] max-[1439px]:gap-x-10 max-[991px]:grid-cols-1 max-[991px]:gap-y-10"
+	>
+		<div
+			class="flex min-w-0 flex-col justify-between py-[33px] max-[991px]:py-0 max-[991px]:text-center"
+		>
+			<div>
+				{eyebrow && (
+					<p
+						class:list={[
+							"m-0 mb-[26px] flex items-center gap-[11px] text-[18px] leading-[28px] font-medium text-(--color-accent,#ee5622) max-[991px]:justify-center",
+							reveal.rise,
+						]}
+						data-enter
+						data-stagger="copy"
+					>
+						<svg
+							class="size-5"
+							viewBox="0 0 24 24"
+							fill="none"
+							aria-hidden="true"
+						>
+							<path
+								d="M3 6h18v12H3V6Zm0 4h18M7 15h3"
+								stroke="currentColor"
+								stroke-width="1.6"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+						{eyebrow}
+					</p>
+				)}
+				<Heading
+					class:list={[
+						"m-0 text-[56px] leading-[1.2] font-medium tracking-[-2px] max-[1439px]:text-[52px] max-[991px]:text-[46px] max-[767px]:text-[42px]",
+						DISPLAY,
+						reveal.rise,
+					]}
+					data-enter
+					data-stagger="copy"
+				>
+					{title.map((line, i) =>
+						i === 0 ? line : [<br class="max-[1439px]:hidden" />, " ", line],
+					)}
+				</Heading>
+			</div>
+			{items.length > 0 && (
+				<ul
+					class:list={[
+						"m-0 grid list-none grid-cols-[repeat(2,275px)] gap-x-[54px] p-0 max-[1439px]:mt-16 max-[1439px]:grid-cols-2 max-[1439px]:gap-x-10 max-[991px]:mx-auto max-[991px]:mt-10 max-[991px]:max-w-[560px] max-[991px]:text-left max-[767px]:max-w-[281px] max-[767px]:grid-cols-1 max-[767px]:gap-y-6",
+						reveal.rise,
+					]}
+					role="list"
+					data-enter
+					data-stagger="copy"
+				>
+					{items.map((item) => (
+						<li
+							class="flex gap-2 text-[18px] leading-[28px] font-medium"
+							data-item="feature"
+						>
+							<svg
+								class="mt-1 h-[23px] w-[22px] shrink-0 text-(--color-accent,#ee5622)"
+								viewBox="0 0 22 23"
+								fill="none"
+								aria-hidden="true"
+							>
+								<circle
+									cx="11"
+									cy="11.5"
+									r="9.75"
+									stroke="currentColor"
+									stroke-width="1.5"
+								/>
+								<path
+									d="m7 11.8 2.8 2.8L15.2 9"
+									stroke="currentColor"
+									stroke-width="1.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+							</svg>
+							{item}
+						</li>
+					))}
+				</ul>
+			)}
+		</div>
+		<div
+			class:list={[
+				"relative h-[503px] w-[518px] max-[1439px]:h-[443px] max-[1439px]:w-[456px] max-[991px]:order-first max-[991px]:mx-auto max-[991px]:h-[338px] max-[991px]:w-[348px] max-[767px]:h-[291px] max-[767px]:w-[300px]",
+				reveal.rise,
+			]}
+			data-enter
+			aria-hidden="true"
+		>
+			<div
+				class="absolute top-0 left-0 h-[503px] w-[518px] origin-top-left max-[1439px]:scale-[0.8803] max-[991px]:scale-[0.6718] max-[767px]:scale-[0.5792]"
+			>
+				<div
+					class:list={[
+						"absolute inset-0 overflow-hidden rounded-[16px]",
+						GRADIENT,
+					]}
+				>
+					<Grain id="flowy-grain-remote" />
+					<svg
+						class="absolute top-[436px] left-0 w-[330px] text-white"
+						viewBox="0 0 330 50"
+						fill="none"
+					>
+						<path
+							d="M-4 34c86 4 178 8 266 10L70 16c82-4 168-8 252-12"
+							stroke="currentColor"
+							stroke-width="7"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						></path>
+					</svg>
+				</div>
+				<div
+					class="absolute top-[95px] left-[90px] h-[102px] w-[340px] rounded-[8px] bg-(--color-surface,#ffffff) px-[24px] pt-[14px] text-(--color-ink,#1e1a1c)"
+				>
+					<span class="block text-[15px] leading-[22px] font-semibold"
+						>{progress.title}</span
+					>
+					<span
+						class="mt-[13px] block h-[12px] w-[291px] overflow-hidden rounded-full bg-(--color-field,#eceef1)"
+					>
+						<span
+							class="block h-full rounded-full bg-(--color-night,#1e1a1c)"
+							style={`width: ${fill}%`}
+						></span>
+					</span>
+					<span
+						class="mt-[8px] flex w-[291px] justify-between text-[14px] leading-[20px] text-(--color-ink-soft,#7a7678)"
+					>
+						<span>{progress.startLabel}</span>
+						<span>{progress.endLabel}</span>
+					</span>
+				</div>
+				<div
+					class="absolute top-[217px] left-[90px] h-[195px] w-[339px] rounded-[8px] bg-(--color-night,#1e1a1c) px-[25px] pt-[20px] text-white"
+				>
+					<span class="flex items-start gap-[13px]">
+						{profile.photo ? (
+							<img
+								class="size-[34px] rounded-full object-cover"
+								src={profile.photo}
+								alt=""
+								width="34"
+								height="34"
+								loading="lazy"
+								decoding="async"
+							/>
+						) : (
+							<span class="grid size-[34px] place-items-center rounded-full bg-(--color-night-2,#2c272a) text-[14px] font-semibold">
+								{profile.name.charAt(0)}
+							</span>
+						)}
+						<span class="min-w-0 flex-1">
+							<span class="block text-[16px] leading-[20px] font-semibold"
+								>{profile.name}</span
+							>
+							<span class="block text-[14px] leading-[20px] text-[#8b8689]"
+								>{profile.role}</span
+							>
+						</span>
+						<span
+							class:list={[SKELETON_DARK, "mt-[7px] h-[7px] w-[50px]"]}
+						></span>
+					</span>
+					<span class="mt-[14px] block border-t border-[#3a3538]"></span>
+					<span class="mt-[16px] grid gap-[13px]">
+						{profile.rows.map((row, i) => (
+							<span class="flex h-[20px] items-center justify-between text-[14px] font-semibold">
+								{row}
+								<span
+									class:list={[SKELETON_DARK, rowBars[i % rowBars.length]]}
+								/>
+							</span>
+						))}
+					</span>
+				</div>
+				<svg
+					class="absolute top-[57px] left-[420px] w-[46px] text-white"
+					viewBox="0 0 46 48"
+					fill="none"
+				>
+					<path
+						d="M22 3c2 11 7 17 21 20-12 3-18 9-20 22-3-12-8-18-20-21 11-3 17-9 19-21Z"
+						stroke="currentColor"
+						stroke-width="3"
+						stroke-linejoin="round"
+					></path>
+				</svg>
+			</div>
+		</div>
+	</div>
+	<SectionMotion client:idle />
+</section>

@@ -1,0 +1,111 @@
+---
+/**
+ * Leads mockup on a 492 × 590 stage: a list card with a dark title bar and five rows
+ * (avatar, name, skeleton lines, a done check or a pending spinner), an indigo heart
+ * and a white loop.
+ */
+import Avatar from "./Avatar.astro";
+import Grain from "./Grain.astro";
+import { CARD, GRADIENT, SKELETON } from "./styles";
+import type { LeadsMock } from "./types";
+
+export interface Props {
+	data: LeadsMock;
+}
+
+const { data } = Astro.props;
+/** Width of the grey line next to each row's status. */
+const lineWidths = ["w-[45px]", "w-[28px]", "w-[55px]", "w-[43px]", "w-[43px]"];
+---
+
+<div class:list={["absolute inset-0 overflow-hidden rounded-[16px]", GRADIENT]}>
+	<Grain id="flowy-grain-leads" />
+</div>
+<svg
+	class="absolute top-[35px] left-[108px] w-[36px] text-(--color-indigo,#4040ff)"
+	viewBox="0 0 36 38"
+	fill="none"
+>
+	<path
+		d="M18 35C8 24 2 16 4 9c2-6 9-7 13-1 2-6 11-8 14-2 3 7-3 17-13 29Z"
+		stroke="currentColor"
+		stroke-width="3"
+		stroke-linejoin="round"
+	></path>
+</svg>
+<svg
+	class="absolute top-[455px] left-[276px] w-[198px] text-white"
+	viewBox="0 0 198 82"
+	fill="none"
+>
+	<path
+		d="M150 5c42 2 52 30 18 48-34 18-110 28-148 14C-6 57 6 34 40 32c28-2 62 4 78 10"
+		stroke="currentColor"
+		stroke-width="3.5"
+		stroke-linecap="round"
+	></path>
+</svg>
+<div
+	class:list={[
+		"absolute top-[92px] left-[63px] w-[367px] overflow-hidden pb-[9px]",
+		CARD,
+	]}
+>
+	<div
+		class="flex h-[52px] items-center justify-between bg-(--color-night,#1e1a1c) px-[19px]"
+	>
+		<span class="text-[18px] leading-[24px] font-semibold text-white"
+			>{data.title}</span
+		>
+		<span
+			class="text-[14px] leading-[20px] text-(--color-on-night-muted,#bcbdbf)"
+			>{data.total}</span
+		>
+	</div>
+	<ul class="m-0 list-none px-[18px] pt-[7px] pb-0" role="list">
+		{data.people.map((p, i) => (
+			<li class="flex h-[66px] items-center gap-[14px]">
+				<Avatar person={p} size={47} class="size-[47px]" />
+				<span class="min-w-0 flex-1">
+					<span class="block text-[15px] leading-[20px] font-semibold">
+						{p.name}
+					</span>
+					<span class:list={["mt-[9px] w-[53px]", SKELETON]}></span>
+				</span>
+				<span class:list={[lineWidths[i % lineWidths.length], SKELETON]}></span>
+				{p.done !== false ? (
+					<svg class="size-[17px]" viewBox="0 0 16 16" aria-hidden="true">
+						<circle
+							cx="8"
+							cy="8"
+							r="8"
+							class="fill-(--color-success,#22c55e)"
+						/>
+						<path
+							d="m4.6 8.2 2.2 2.2 4.6-4.6"
+							fill="none"
+							stroke="#fff"
+							stroke-width="1.8"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				) : (
+					<svg
+						class="size-[17px] text-(--color-ink-soft,#7a7678)"
+						viewBox="0 0 16 16"
+						fill="none"
+						aria-hidden="true"
+					>
+						<path
+							d="M8 1v3M8 12v3M1 8h3M12 8h3M3 3l2 2M11 11l2 2M3 13l2-2M11 5l2-2"
+							stroke="currentColor"
+							stroke-width="1.4"
+							stroke-linecap="round"
+						/>
+					</svg>
+				)}
+			</li>
+		))}
+	</ul>
+</div>

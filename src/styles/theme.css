@@ -1,0 +1,96 @@
+/*
+ * Flowy theme: the Tailwind CSS v4 way to customise the design.
+ *
+ * Every value below is a Tailwind theme variable. `@theme static` turns each one
+ * into utilities (bg-accent, text-ink-muted, font-display, rounded-card, ...)
+ * and a :root custom property. Change a value here and the whole site follows.
+ *
+ * In your own pages and components, use the theme utilities directly:
+ *   <div class="bg-sunken text-ink rounded-card">
+ * The sections in src/sections/ use the same variables with their default as a
+ * fallback, e.g. `bg-(--color-accent,#ee5622)`, so each section also works when
+ * copied into a project that does not have this file.
+ *
+ * Roles
+ *   bg / surface      page and card background (white)
+ *   sunken            light grey bands and cards that sit on white (tone, no borders)
+ *   field             form field fill
+ *   ink / ink-muted / ink-soft   headings, body text, captions
+ *   line              row dividers and the form field outline
+ *   night / night-2   dark bands and the dark CTA panel; night-2 is a raised dark card
+ *   accent            orange: primary buttons on dark, icons, eyebrows
+ *   indigo            secondary accent: eyebrows, links, check icons, auth button
+ *   lime              the offset block behind dark buttons and the doodle strokes
+ *   grad-from / grad-via / grad-to   the grainy gradient behind product mockups
+ */
+@theme static {
+	--color-bg: #ffffff;
+	--color-surface: #ffffff;
+	--color-sunken: #f7f7f8;
+	--color-sunken-2: #efeff1;
+	--color-field: #eceef1;
+	--color-ink: #1e1a1c;
+	--color-ink-muted: #4b4749;
+	--color-ink-soft: #7a7678;
+	--color-line: #e4e4e6;
+	--color-night: #1e1a1c;
+	--color-night-2: #2c272a;
+	--color-on-night: #ffffff;
+	--color-on-night-muted: #bcbdbf;
+	--color-accent: #ee5622;
+	--color-accent-ink: #ffffff;
+	--color-indigo: #4040ff;
+	--color-lime: #e6ff7f;
+	--color-success: #22c55e;
+	--color-danger: #ef4444;
+	--color-grad-from: #ac80f4;
+	--color-grad-via: #fec281;
+	--color-grad-to: #79f4f3;
+
+	--font-display:
+		"IBM Plex Sans Variable", ui-sans-serif, system-ui, -apple-system,
+		"Segoe UI", Roboto, sans-serif;
+	--font-sans:
+		"IBM Plex Sans Variable", ui-sans-serif, system-ui, -apple-system,
+		"Segoe UI", Roboto, sans-serif;
+	--font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+	--radius-control: 0.375rem;
+	--radius-card: 0.625rem;
+	--radius-panel: 1rem;
+	--radius-pill: 999px;
+
+	--container-site: 81rem;
+}
+
+/*
+ * Dark mode. BaseLayout pone la clase `dark` en <html> antes del primer pintado: sigue al
+ * sistema (prefers-color-scheme) hasta que el usuario elige un tema con el toggler.
+ * Redefine los mismos tokens, así que cada sección cambia sola.
+ *
+ * Buenas prácticas aplicadas (tonal, no invertido):
+ * - Fondo casi negro cálido (#141113), no #000: evita el halo del texto y conserva la
+ *   profundidad entre capas (bg < surface < sunken < sunken-2).
+ * - Texto en blanco suave (#f2f0f1), no #fff puro: 16.5:1 sobre el fondo, sin deslumbrar.
+ * - Tres niveles de texto, todos AA o mejor sobre bg, surface y sunken:
+ *   ink 13–16.5:1 · ink-muted 8.7–11:1 · ink-soft 6–7.5:1.
+ * - Las bandas "night" quedan un paso más claras que el fondo para que se sigan distinguiendo.
+ * - Índigo aclarado (#a3a3ff, 6.6–8.3:1); el naranja de acento se mantiene (4.7–5.4:1).
+ */
+:root.dark {
+	color-scheme: dark;
+	--color-bg: #141113;
+	--color-surface: #1b181a;
+	--color-sunken: #1f1c1e;
+	--color-sunken-2: #2a2628;
+	--color-field: #2a2628;
+	--color-ink: #f2f0f1;
+	--color-ink-muted: #c9c5c7;
+	--color-ink-soft: #a8a3a6;
+	--color-line: #343033;
+	--color-night: #221e21;
+	--color-night-2: #2e292c;
+	--color-on-night: #f2f0f1;
+	--color-on-night-muted: #bdb8bb;
+	--color-indigo: #a3a3ff;
+}

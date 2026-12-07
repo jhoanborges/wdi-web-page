@@ -1,0 +1,200 @@
+---
+/**
+ * Lead hero: a large headline, a paragraph, an email form with a dark button and a rating
+ * line on the left; on the right a product mockup (a grainy gradient panel, a photo card,
+ * a "call scheduled" card and a confirmation toast) over faint diagonal lines. Below 992px
+ * the mockup moves above the centred copy and the form stacks below 768px.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (a React island) lifts the mockup in with perspective and fades the copy up.
+ */
+
+import {
+	defaultBooking,
+	defaultForm,
+	defaultText,
+	defaultTitle,
+	defaultToast,
+	defaultTrust,
+} from "./content";
+import MockHero from "./MockHero.astro";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+import { DISPLAY, FRAME, STAGE } from "./styles";
+import type { BookingCard, HeroForm, Toast, Trust } from "./types";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Heading element for the title. */
+	headingLevel?: "h1" | "h2";
+	/** Title lines (each string is one line on desktop). */
+	title?: string[];
+	text?: string;
+	/** Email form; null hides it. */
+	form?: HeroForm | null;
+	/** Rating line under the form; null hides it. */
+	trust?: Trust | null;
+	/** Photo URL for the mockup's photo card. Without it a neutral slot renders. */
+	photo?: string;
+	photoAlt?: string;
+	/** The "call scheduled" card in the mockup. */
+	booking?: BookingCard;
+	/** The confirmation toast in the mockup. */
+	toast?: Toast;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h1",
+	title = defaultTitle,
+	text = defaultText,
+	form = defaultForm,
+	trust = defaultTrust,
+	photo,
+	photoAlt = "",
+	booking = defaultBooking,
+	toast = defaultToast,
+	class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const starCount = Math.max(0, Math.min(5, trust?.stars ?? 5));
+---
+
+<section
+	class:list={[
+		"relative overflow-hidden bg-(--color-bg,#ffffff) px-[72px] py-[82px] text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) max-[1439px]:px-[30px] max-[1439px]:pt-[52px] max-[991px]:pt-[60px] max-[767px]:px-[45px] max-[767px]:pt-[28px] max-[767px]:pb-[62px]",
+		className,
+	]}
+	data-section="flowy-hero-leads"
+	id={id}
+>
+	<svg
+		class="pointer-events-none absolute inset-x-0 top-0 h-[420px] w-full text-(--color-ink,#1e1a1c) opacity-[0.06] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+		viewBox="0 0 1440 420"
+		preserveAspectRatio="xMidYMin slice"
+		fill="none"
+		aria-hidden="true"
+	>
+		<path
+			d="M110 0 560 330M560 0 110 330M880 0 1330 330M1330 0 880 330M-40 120 300 420M1480 120 1140 420"
+			stroke="currentColor"
+			stroke-width="1.5"
+		></path>
+	</svg>
+	<div
+		class="relative mx-auto grid max-w-[1296px] grid-cols-[544px_662px] items-center gap-x-[45px] max-[1439px]:max-w-[940px] max-[1439px]:grid-cols-[432px_444px] max-[1439px]:justify-between max-[1439px]:gap-x-0 max-[991px]:max-w-[515px] max-[991px]:grid-cols-1 max-[991px]:gap-y-[52px] max-[991px]:text-center max-[767px]:max-w-[300px] max-[767px]:gap-y-[36px]"
+	>
+		<div class="min-w-0">
+			<Heading
+				class:list={[
+					"m-0 text-[72px] leading-[1.15] font-medium tracking-[-3px] max-[1439px]:text-[64px] max-[991px]:text-[58px] max-[767px]:text-[44px] max-[767px]:leading-[1.2]",
+					DISPLAY,
+					reveal.rise,
+				]}
+				data-enter
+				data-stagger="copy"
+			>
+				{title.map((line, i) =>
+					i === 0 ? line : [<br class="max-[991px]:hidden" />, " ", line],
+				)}
+			</Heading>
+			{text && (
+				<p
+					class:list={[
+						"m-0 mt-6 text-[20px] leading-[1.8] max-[991px]:text-[18px] max-[767px]:text-[16px]",
+						reveal.rise,
+					]}
+					data-enter
+					data-stagger="copy"
+				>
+					{text}
+				</p>
+			)}
+			{form && (
+				<form
+					class:list={[
+						"mt-8 flex gap-3 max-[991px]:justify-center max-[767px]:flex-col max-[767px]:mt-[31px]",
+						reveal.rise,
+					]}
+					action={form.action}
+					method={form.method ?? "get"}
+					data-enter
+					data-stagger="copy"
+				>
+					<label class="sr-only" for={`${id ?? "flowy-hero"}-email`}>
+						{form.label}
+					</label>
+					<input
+						class="h-[58px] w-[334px] min-w-0 rounded-[8px] border-[1.5px] border-(--color-line,#e4e4e6) bg-(--color-surface,#ffffff) px-5 text-[16px] text-(--color-ink,#1e1a1c) outline-none placeholder:text-(--color-ink-soft,#7a7678) focus-visible:border-(--color-ink-soft,#7a7678) focus-visible:ring-2 focus-visible:ring-(--color-line,#e4e4e6) max-[1439px]:w-[270px] max-[991px]:w-[334px] max-[767px]:w-full"
+						id={`${id ?? "flowy-hero"}-email`}
+						type="email"
+						name="email"
+						autocomplete="email"
+						placeholder={form.placeholder}
+						required
+					/>
+					<button
+						class="h-[58px] w-[150px] shrink-0 cursor-pointer rounded-[8px] border-0 bg-(--color-night,#1e1a1c) px-4 text-[16px] font-medium text-white transition-colors duration-200 hover:bg-(--color-night-2,#2c272a) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#ee5622) max-[767px]:h-[50px] max-[767px]:w-full"
+						type="submit"
+					>
+						{form.buttonLabel}
+					</button>
+				</form>
+			)}
+			{trust && (
+				<div class:list={["mt-10", reveal.rise]} data-enter data-stagger="copy">
+					<p class="m-0 text-[18px] leading-[28px] font-semibold">
+						{trust.title}
+					</p>
+					<p class="m-0 mt-[13px] flex items-center gap-[6px] text-[16px] leading-[24px] max-[991px]:justify-center">
+						<span
+							class="flex gap-[6.5px]"
+							role="img"
+							aria-label={`${trust.rating} stars`}
+						>
+							{Array.from({ length: 5 }, (_, i) => (
+								<svg
+									class:list={[
+										"h-[15px] w-[16px]",
+										i < starCount
+											? "text-(--color-accent,#ee5622)"
+											: "text-(--color-line,#e4e4e6)",
+									]}
+									viewBox="0 0 16 15"
+									aria-hidden="true"
+								>
+									<path
+										d="m8 0 2.35 4.76 5.25.77-3.8 3.7.9 5.23L8 11.99l-4.7 2.47.9-5.23L.4 5.53l5.25-.77L8 0Z"
+										fill="currentColor"
+									/>
+								</svg>
+							))}
+						</span>
+						<span class="ml-[2px]">{trust.rating}</span>
+						<span class="text-(--color-ink-muted,#4b4749)">
+							{trust.reviews}
+						</span>
+					</p>
+				</div>
+			)}
+		</div>
+		<div
+			class:list={[FRAME, "max-[991px]:order-first", reveal.lift]}
+			data-enter
+		>
+			<div class:list={[STAGE, "text-left"]}>
+				<MockHero
+					photo={photo}
+					photoAlt={photoAlt}
+					booking={booking}
+					toast={toast}
+				/>
+			</div>
+		</div>
+	</div>
+	<SectionMotion client:load />
+</section>

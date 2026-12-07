@@ -1,0 +1,36 @@
+---
+/** A round avatar: the photo when given, else a neutral circle with the person's initial. */
+import type { Person } from "./types";
+
+export interface Props {
+	person: Person;
+	/** Diameter in px (also the image's intrinsic size). */
+	size: number;
+	/** Size classes, e.g. "size-[50px]". */
+	class: string;
+}
+
+const { person, size, class: sizeClass } = Astro.props;
+---
+
+{person.photo ? (
+	<img
+		class:list={["shrink-0 rounded-full object-cover", sizeClass]}
+		src={person.photo}
+		alt=""
+		width={size}
+		height={size}
+		loading="lazy"
+		decoding="async"
+	/>
+) : (
+	<span
+		class:list={[
+			"grid shrink-0 place-items-center rounded-full bg-(--color-sunken-2,#efeff1) text-[15px] font-semibold text-(--color-ink-soft,#7a7678)",
+			sizeClass,
+		]}
+		aria-hidden="true"
+	>
+		{person.name.charAt(0)}
+	</span>
+)}

@@ -1,138 +1,80 @@
-@import "./tokens.css";
+/*
+ * Global stylesheet: Tailwind CSS, the design tokens and a small base layer.
+ *
+ * Only pages and layouts rely on this file. Sections in src/sections/ never
+ * need it: they style themselves with Tailwind utilities that read the theme
+ * tokens with fallbacks, e.g. `bg-(--color-accent,#ee5622)`, so they also work when copied into another Tailwind v4 project.
+ * Font packages (e.g. @fontsource-variable/<family>) are imported here too.
+ */
+@import "@fontsource-variable/ibm-plex-sans";
+@import "tailwindcss";
+@import "./theme.css";
 
-*,
-*::before,
-*::after {
-	box-sizing: border-box;
-}
+/* `dark:` de Tailwind sigue a la clase .dark que pone BaseLayout (tema del sistema o elegido). */
+@custom-variant dark (&:where(.dark, .dark *));
 
-html {
-	scroll-behavior: smooth;
-	scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h));
-}
+/* DESIGN.md, README and .aymu notes describe classes in prose; keep Tailwind from scanning them. */
+@source not "../**/DESIGN.md";
+@source not "../../DESIGN.md";
+@source not "../../README.md";
+@source not "../../.aymu";
 
-body {
-	margin: 0;
-	background: var(--color-bg);
-	color: var(--color-ink);
-	font: 400 var(--text-body) / var(--leading-body) var(--font-serif);
-	-webkit-font-smoothing: antialiased;
-}
-
-h1,
-h2,
-h3 {
-	font-family: var(--font-sans);
-	letter-spacing: var(--tracking-heading);
-}
-
-h2 {
-	font-size: var(--text-headline);
-	line-height: var(--leading-headline);
-	font-weight: 700;
-	margin: var(--space-3) 0 0;
-	max-width: 18ch;
-}
-
-a {
-	color: inherit;
-}
-
-img {
-	max-width: 100%;
-	height: auto;
-	display: block;
-}
-
-:focus-visible {
-	outline: 3px solid var(--color-focus);
-	outline-offset: 3px;
-}
-
-.wrap {
-	max-width: var(--container-max);
-	margin: 0 auto;
-	padding: 0 var(--gutter);
-}
-
-.section {
-	padding: var(--space-section) 0;
-}
-
-.section--alt {
-	background: var(--color-surface);
-	border-block: 1px solid var(--color-line);
-}
-
-.eyebrow {
-	font: 500 var(--text-eyebrow) var(--font-mono);
-	letter-spacing: var(--tracking-eyebrow);
-	text-transform: uppercase;
-	color: var(--color-muted);
-}
-
-.lead {
-	color: var(--color-muted);
-	max-width: 56ch;
-	margin: var(--space-5) 0 0;
-}
-
-.btn {
-	display: inline-block;
-	background: var(--color-btn-bg);
-	color: var(--color-btn-ink);
-	padding: 14px 26px;
-	border: 2px solid var(--color-btn-bg);
-	border-radius: var(--radius);
-	font: 700 16px var(--font-sans);
-	text-decoration: none;
-	cursor: pointer;
-	transition: transform var(--dur-fast);
-}
-
-.btn:hover {
-	transform: translateY(-2px);
-}
-
-.btn--ghost {
-	background: transparent;
-	color: var(--color-ink);
-	border-color: var(--color-ink);
-}
-
-.reveal {
-	opacity: 0;
-	transform: translateY(18px);
-	transition:
-		opacity var(--dur-reveal),
-		transform var(--dur-reveal);
-}
-
-.reveal.is-in {
-	opacity: 1;
-	transform: none;
-}
-
-@media (max-width: 900px) {
-	.section {
-		padding: var(--space-section-mobile) 0;
-	}
-}
-
-@media (max-width: 560px) {
-	.btn {
-		width: 100%;
-		text-align: center;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
+@layer base {
 	html {
-		scroll-behavior: auto;
+		background-color: var(--color-bg);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		-webkit-text-size-adjust: 100%;
+		text-rendering: optimizeLegibility;
 	}
-	.reveal {
-		opacity: 1;
-		transform: none;
-		transition: none;
+
+	body {
+		min-height: 100dvh;
+		overflow-x: clip;
 	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+		color: var(--color-ink);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}
+
+/*
+ * Transición del AnimatedThemeToggler (Magic UI): la vista nueva se revela con un clip-path
+ * animado desde el botón. Sin la animación por defecto del navegador ni mezcla de capas.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+:root[data-magicui-theme-vt="active"]::view-transition-new(root) {
+	clip-path: var(--magicui-theme-vt-clip-from);
+}
+
+:root[data-magicui-theme-vt="active"]::view-transition-group(root) {
+	animation-duration: var(--magicui-theme-toggle-vt-duration, 400ms);
 }

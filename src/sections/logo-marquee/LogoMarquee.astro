@@ -1,0 +1,94 @@
+---
+/**
+ * Logo marquee: a row of client wordmarks that scrolls left in an endless loop, faded out at
+ * both edges, with an optional line of text above. The loop is a CSS animation (no script)
+ * and stops under reduced motion.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ */
+
+import { defaultLogos } from "./content";
+import LogoMark from "./LogoMark.astro";
+import type { Logo } from "./types";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Optional line above the logos; empty hides it. */
+	heading?: string;
+	/** Client wordmarks, in order. */
+	logos?: Logo[];
+	/** Seconds for one loop (two runs of the logos); about 50px per second by default. */
+	duration?: number;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	heading = "",
+	logos = defaultLogos,
+	duration = 36,
+	class: className,
+} = Astro.props;
+
+/** Each half of the track holds the logos twice so it is always wider than the row. */
+const RUNS = 2;
+---
+
+<section
+	class:list={[
+		"bg-(--color-bg,#ffffff) px-[72px] pt-[56px] pb-[6px] text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) max-[1439px]:px-[30px] max-[767px]:pt-[66px] max-[767px]:pb-[66px]",
+		className,
+	]}
+	data-section="flowy-logo-marquee"
+	id={id}
+	style={`--marquee-duration: ${duration}s`}
+>
+	{heading && (
+		<p class="m-0 mx-auto mb-[38px] max-w-[1296px] text-center text-[20px] leading-[30px] font-medium max-[767px]:mb-[36px] max-[767px]:text-[16px] max-[767px]:leading-[24px]">
+			{heading}
+		</p>
+	)}
+	<div
+		class="mx-auto max-w-[1296px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]"
+	>
+		<div
+			class="flex w-max animate-[flowy-logo-marquee-scroll_var(--marquee-duration,36s)_linear_infinite] motion-reduce:animate-none"
+		>
+			<ul class="m-0 flex list-none gap-16 p-0 pr-16" role="list">
+				{Array.from({ length: RUNS }, (_, run) =>
+					logos.map((logo) =>
+						run === 0 ? (
+							<li class="shrink-0" data-item="logo">
+								<LogoMark logo={logo} />
+							</li>
+						) : (
+							<li class="shrink-0" aria-hidden="true">
+								<LogoMark logo={logo} />
+							</li>
+						),
+					),
+				)}
+			</ul>
+			<div class="flex gap-16 pr-16" aria-hidden="true">
+				{Array.from({ length: RUNS }, () =>
+					logos.map((logo) => <LogoMark logo={logo} />),
+				)}
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+/* Keyframes for the logo track (the animate-[…] utility above names it). The track holds the
+     logos twice over, so moving it by half its width loops seamlessly. */
+@keyframes flowy-logo-marquee-scroll {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-50%);
+	}
+}
+</style>

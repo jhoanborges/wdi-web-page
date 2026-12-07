@@ -1,0 +1,157 @@
+---
+/**
+ * Testimonial cards: a centred two-line heading over three quote cards. Each card holds the
+ * quote, the name and role, a divider, the company wordmark and an avatar. Cards sit on a
+ * light grey tone (no borders); three columns, two below 992px, one below 768px.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (a React island) fades the heading and the cards up one after another.
+ */
+
+import { defaultItems, defaultTitle } from "./content";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+import type { Testimonial } from "./types";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Heading element for the title. */
+	headingLevel?: "h2" | "h3";
+	/** Title lines (each string is one line on desktop). */
+	title?: string[];
+	items?: Testimonial[];
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h2",
+	title = defaultTitle,
+	items = defaultItems,
+	class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const DISPLAY =
+	"font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif)";
+---
+
+<section
+	class:list={[
+		"bg-(--color-bg,#ffffff) px-[72px] pt-[86px] pb-[131px] text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) max-[1439px]:px-[30px] max-[991px]:pb-[100px] max-[767px]:pt-[60px] max-[767px]:pb-[60px]",
+		className,
+	]}
+	data-section="flowy-testimonial-cards"
+	id={id}
+>
+	<div class="mx-auto max-w-[1296px] max-[1439px]:max-w-[940px]">
+		<Heading
+			class:list={[
+				"m-0 text-center text-[56px] leading-[1.2] font-medium tracking-[-2px] max-[1439px]:text-[52px] max-[991px]:text-[46px] max-[767px]:text-[42px]",
+				DISPLAY,
+				reveal.rise,
+			]}
+			data-enter
+		>
+			{title.map((line, i) =>
+				i === 0 ? line : [<br class="max-[767px]:hidden" />, " ", line],
+			)}
+		</Heading>
+		<ul
+			class="m-0 mt-16 grid list-none grid-cols-3 gap-6 p-0 max-[1439px]:gap-[30px] max-[991px]:mx-auto max-[991px]:max-w-[630px] max-[991px]:grid-cols-2 max-[991px]:gap-6 max-[767px]:mt-10 max-[767px]:max-w-[330px] max-[767px]:grid-cols-1"
+			role="list"
+		>
+			{items.map((t) => (
+				<li
+					class:list={[
+						"flex min-h-[423px] flex-col rounded-[8px] bg-(--color-sunken,#f7f7f8) p-[30px] max-[767px]:min-h-[394px]",
+						reveal.rise,
+					]}
+					data-item="testimonial"
+					data-enter
+					data-stagger="cards"
+				>
+					<figure class="m-0 flex flex-1 flex-col">
+						<blockquote class="m-0 text-[20px] leading-[1.8] max-[1439px]:text-[18px] max-[767px]:text-[16px]">
+							<p class="m-0">{t.quote}</p>
+						</blockquote>
+						<figcaption class="mt-auto pt-10">
+							<span class="block text-[18px] leading-[28px] font-semibold">
+								{t.name}
+							</span>
+							<span class="block text-[16px] leading-[1.7]">{t.role}</span>
+							<span class="mt-[26px] flex items-center justify-between border-t border-(--color-line,#e4e4e6) pt-6">
+								{t.company ? (
+									<span class="flex items-center gap-[10px] dark:opacity-85 dark:grayscale dark:invert">
+										{t.company.glyph === "smile" ? (
+											<svg
+												class="size-[30px]"
+												viewBox="0 0 30 30"
+												aria-hidden="true"
+											>
+												<rect width="30" height="30" rx="7" fill="#1e2b2b" />
+												<circle cx="10" cy="12" r="2.4" fill="#2ee6b6" />
+												<circle cx="20" cy="12" r="2.4" fill="#2ee6b6" />
+												<path
+													d="M9 18.5c3.5 3 8.5 3 12 0"
+													fill="none"
+													stroke="#2ee6b6"
+													stroke-width="2.2"
+													stroke-linecap="round"
+												/>
+											</svg>
+										) : (
+											<svg
+												class="size-[30px] text-[#3a5bd9]"
+												viewBox="0 0 30 30"
+												aria-hidden="true"
+											>
+												<path
+													d="M15 1l3 6 6-3-1 7 7 1-5 5 5 5-7 1 1 7-6-3-3 6-3-6-6 3 1-7-7-1 5-5-5-5 7-1-1-7 6 3 3-6Z"
+													fill="currentColor"
+												/>
+												<circle cx="15" cy="15" r="5" fill="#fff" />
+											</svg>
+										)}
+										<span
+											class:list={
+												t.company.glyph === "smile"
+													? "font-(family-name:--font-mono,ui-monospace,monospace) text-[19px] font-semibold tracking-[0.5px] text-[#1e2b2b]"
+													: "text-[26px] leading-none font-bold tracking-[-0.5px] text-[#2c3e8c]"
+											}
+										>
+											{t.company.name}
+										</span>
+									</span>
+								) : (
+									<span />
+								)}
+								{t.photo ? (
+									<img
+										class="size-[42px] rounded-full object-cover"
+										src={t.photo}
+										alt=""
+										width="42"
+										height="42"
+										loading="lazy"
+										decoding="async"
+									/>
+								) : (
+									<span
+										class="grid size-[42px] place-items-center rounded-full bg-(--color-sunken-2,#efeff1) font-semibold text-(--color-ink-soft,#7a7678)"
+										aria-hidden="true"
+									>
+										{t.name.charAt(0)}
+									</span>
+								)}
+							</span>
+						</figcaption>
+					</figure>
+				</li>
+			))}
+		</ul>
+	</div>
+	<SectionMotion client:idle />
+</section>

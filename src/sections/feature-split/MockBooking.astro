@@ -1,0 +1,118 @@
+---
+/**
+ * Booking mockup on a 492 × 457 stage: a dark reference bar, a white call-status card,
+ * a black double stroke, a white arrow and a white zigzag.
+ */
+import Avatar from "./Avatar.astro";
+import Grain from "./Grain.astro";
+import { CARD, GRADIENT, SKELETON, SKELETON_DARK } from "./styles";
+import type { BookingMock } from "./types";
+
+export interface Props {
+	data: BookingMock;
+}
+
+const { data } = Astro.props;
+---
+
+<div class:list={["absolute inset-0 overflow-hidden rounded-[16px]", GRADIENT]}>
+	<Grain id="flowy-grain-booking" />
+	<svg
+		class="absolute top-[79px] left-[38px] w-[38px] text-(--color-ink,#1e1a1c)"
+		viewBox="0 0 38 25"
+		fill="none"
+	>
+		<path
+			d="M2 22c8-9 17-14 27-16M12 24c7-6 15-9 24-10"
+			stroke="currentColor"
+			stroke-width="3"
+			stroke-linecap="round"
+		></path>
+	</svg>
+	<svg
+		class="absolute top-[374px] left-[95px] w-[272px] text-white"
+		viewBox="0 0 272 95"
+		fill="none"
+	>
+		<path
+			d="M5 8h260L50 26l188 6c-58 8-118 28-130 60"
+			stroke="currentColor"
+			stroke-width="9"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		></path>
+	</svg>
+</div>
+<div
+	class="absolute top-[106px] left-[60px] grid h-[92px] w-[374px] grid-cols-[195px_1fr] rounded-[6px] bg-(--color-night,#1e1a1c) px-[23px] pt-[23px] text-white"
+>
+	<span>
+		<span class="block text-[15px] leading-[22px] font-semibold"
+			>{data.refLabel}</span
+		>
+		<span class:list={["mt-[11px] h-[6px] w-[103px]", SKELETON_DARK]}></span>
+	</span>
+	<span>
+		<span class="block text-[15px] leading-[22px] font-semibold"
+			>{data.dateLabel}</span
+		>
+		<span class:list={["mt-[11px] h-[6px] w-[95px]", SKELETON_DARK]}></span>
+	</span>
+</div>
+<div
+	class:list={["absolute top-[213px] left-[60px] h-[129px] w-[373px]", CARD]}
+>
+	<span
+		class="absolute top-[14px] left-[19px] text-[14px] leading-[20px] font-semibold"
+		>{data.statusTitle}</span
+	>
+	<span
+		class:list={["absolute top-[22px] right-[18px] w-[36px]", SKELETON]}
+	></span>
+	<Avatar
+		person={data.person}
+		size={49}
+		class="absolute top-[60px] left-[18px] size-[49px]"
+	/>
+	<span
+		class="absolute top-[67px] left-[79px] text-[16px] leading-[22px] font-semibold"
+		>{data.person.name}</span
+	>
+	<span
+		class:list={["absolute top-[97px] left-[79px] w-[63px]", SKELETON]}
+	></span>
+	<span
+		class="absolute top-[89px] right-[20px] flex items-center gap-[6px] text-[15px] leading-[20px] font-medium"
+	>
+		<svg class="size-[14px]" viewBox="0 0 16 16" aria-hidden="true">
+			<circle
+				cx="8"
+				cy="8"
+				r="8"
+				class="fill-(--color-success,#22c55e)"
+			></circle>
+			<path
+				d="m4.6 8.2 2.2 2.2 4.6-4.6"
+				fill="none"
+				stroke="#fff"
+				stroke-width="1.8"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			></path>
+		</svg>
+		{data.statusText}
+	</span>
+</div>
+<svg
+	class="absolute top-[161px] left-[450px] w-[60px] text-white"
+	viewBox="0 0 60 115"
+	fill="none"
+>
+	<path
+		d="M10 3c20 28 26 68 6 104M3 86l13 21 26-5"
+		stroke="currentColor"
+		stroke-width="3"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+	></path>
+</svg>

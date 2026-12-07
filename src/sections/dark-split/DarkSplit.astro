@@ -1,0 +1,224 @@
+---
+/**
+ * Dark split: a dark band with two overlapping photos in front of a raised dark tile and two
+ * hand-drawn doodles (lime and white) on the left, and a large white headline, a muted
+ * paragraph and an orange button on the right. Stacked and centred below 992px.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (a React island) fades the photos and the copy up as they scroll in.
+ */
+
+import { defaultCta, defaultText, defaultTitle } from "./content";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Heading element for the title. */
+	headingLevel?: "h2" | "h3";
+	/** Title lines (each string is one line on desktop). */
+	title?: string[];
+	text?: string;
+	/** Orange button; null hides it. */
+	cta?: { label: string; href: string } | null;
+	/** Large photo at the front left (276 × 349). Without it a neutral slot renders. */
+	photo?: string;
+	photoAlt?: string;
+	/** Second photo, higher up on the right (244 × 319). Without it a neutral slot renders. */
+	photo2?: string;
+	photo2Alt?: string;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h2",
+	title = defaultTitle,
+	text = defaultText,
+	cta = defaultCta,
+	photo,
+	photoAlt = "",
+	photo2,
+	photo2Alt = "",
+	class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const DISPLAY =
+	"font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif)";
+const EASE =
+	"transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+const PHOTO = "absolute rounded-[6px] object-cover";
+const SLOT = "absolute rounded-[6px] bg-(--color-night-2,#2c272a)";
+---
+
+<section
+	class:list={[
+		"bg-(--color-night,#1e1a1c) px-[72px] pt-[112px] pb-[84px] text-(--color-on-night,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) max-[1439px]:px-[30px] max-[1439px]:py-[100px] max-[991px]:py-[80px] max-[767px]:py-[60px]",
+		className,
+	]}
+	data-section="flowy-dark-split"
+	id={id}
+>
+	<div
+		class="mx-auto grid max-w-[1296px] grid-cols-[531px_minmax(0,557px)] items-center gap-x-[115px] max-[1439px]:max-w-[940px] max-[1439px]:grid-cols-[442px_minmax(0,1fr)] max-[1439px]:gap-x-[60px] max-[991px]:grid-cols-1 max-[991px]:gap-y-10 max-[991px]:text-center max-[767px]:gap-y-[25px]"
+	>
+		<div
+			class:list={[
+				"relative h-[447px] w-[531px] max-[1439px]:h-[372px] max-[1439px]:w-[442px] max-[991px]:mx-auto max-[767px]:h-[250px] max-[767px]:w-[297px]",
+				reveal.rise,
+			]}
+			data-enter
+		>
+			<div
+				class="absolute top-0 left-0 h-[447px] w-[531px] origin-top-left max-[1439px]:scale-[0.8324] max-[767px]:scale-[0.5593]"
+			>
+				<span
+					class="absolute top-[33px] left-[178px] h-[344px] w-[213px] rounded-[24px] bg-(--color-night-2,#2c272a)"
+					aria-hidden="true"
+				></span>
+				{photo2 ? (
+					<img
+						class:list={[PHOTO, "top-0 left-[287px] h-[319px] w-[244px]"]}
+						src={photo2}
+						alt={photo2Alt}
+						width="244"
+						height="319"
+						loading="lazy"
+						decoding="async"
+					/>
+				) : (
+					<div
+						class:list={[SLOT, "top-0 left-[287px] h-[319px] w-[244px]"]}
+						role="img"
+						aria-label={photo2Alt || "Photo placeholder"}
+					/>
+				)}
+				{photo ? (
+					<img
+						class:list={[PHOTO, "top-[70px] left-0 h-[349px] w-[276px]"]}
+						src={photo}
+						alt={photoAlt}
+						width="276"
+						height="349"
+						loading="lazy"
+						decoding="async"
+					/>
+				) : (
+					<div
+						class:list={[SLOT, "top-[70px] left-0 h-[349px] w-[276px]"]}
+						role="img"
+						aria-label={photoAlt || "Photo placeholder"}
+					/>
+				)}
+				<svg
+					class="absolute top-[32px] left-[61px] w-[58px] text-(--color-lime,#e6ff7f)"
+					viewBox="0 0 58 50"
+					fill="none"
+					aria-hidden="true"
+				>
+					<path
+						d="M6 30c6-6 12-6 16 4M18 22c2-12 10-18 12-6 1 6-2 14-4 20M36 24c4-12 14-16 16-8 2 8-6 18-12 24M10 44c12-4 26-6 40-4"
+						stroke="currentColor"
+						stroke-width="3"
+						stroke-linecap="round"
+					></path>
+				</svg>
+				<svg
+					class="absolute top-[407px] left-[368px] w-[59px] text-white"
+					viewBox="0 0 59 40"
+					fill="none"
+					aria-hidden="true"
+				>
+					<path
+						d="M8 36C2 28 8 12 24 8c16-4 28 6 22 16-5 8-18 8-20 0-1-6 6-8 10-4"
+						stroke="currentColor"
+						stroke-width="3"
+						stroke-linecap="round"
+					></path>
+				</svg>
+			</div>
+		</div>
+		<div class="min-w-0 max-[991px]:mx-auto max-[991px]:max-w-[442px]">
+			<Heading
+				class:list={[
+					"m-0 text-[72px] leading-[1.15] font-medium tracking-[-3px] max-[1439px]:text-[64px] max-[991px]:text-[58px] max-[767px]:text-[44px] max-[767px]:leading-[1.2]",
+					DISPLAY,
+					reveal.rise,
+				]}
+				data-enter
+				data-stagger="copy"
+			>
+				{title.map((line, i) =>
+					i === 0 ? line : [<br class="max-[991px]:hidden" />, " ", line],
+				)}
+			</Heading>
+			{text && (
+				<p
+					class:list={[
+						"m-0 mt-[15px] max-w-[529px] text-[18px] leading-[1.8] text-(--color-on-night-muted,#bcbdbf) max-[991px]:mx-auto",
+						reveal.rise,
+					]}
+					data-enter
+					data-stagger="copy"
+				>
+					{text}
+				</p>
+			)}
+			{cta && (
+				<div
+					class:list={["mt-10 max-[767px]:mt-[30px]", reveal.rise]}
+					data-enter
+					data-stagger="copy"
+				>
+					<a
+						class="group inline-flex h-14 items-center gap-[11px] rounded-[8px] bg-(--color-accent,#ee5622) px-4 text-[16px] leading-[24px] font-medium text-(--color-accent-ink,#ffffff) no-underline transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--color-accent,#ee5622)_88%,black)]"
+						href={cta.href}
+					>
+						{cta.label}
+						<span
+							class="relative size-[23px] overflow-hidden"
+							aria-hidden="true"
+						>
+							<svg
+								class:list={[
+									"absolute inset-0 size-[23px] group-hover:translate-x-full group-hover:-translate-y-full",
+									EASE,
+								]}
+								viewBox="0 0 24 24"
+								fill="none"
+							>
+								<path
+									d="M7 17 17 7M8 7h9v9"
+									stroke="currentColor"
+									stroke-width="1.6"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+							</svg>
+							<svg
+								class:list={[
+									"absolute inset-0 size-[23px] -translate-x-full translate-y-full group-hover:translate-0",
+									EASE,
+								]}
+								viewBox="0 0 24 24"
+								fill="none"
+							>
+								<path
+									d="M7 17 17 7M8 7h9v9"
+									stroke="currentColor"
+									stroke-width="1.6"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+							</svg>
+						</span>
+					</a>
+				</div>
+			)}
+		</div>
+	</div>
+	<SectionMotion client:idle />
+</section>

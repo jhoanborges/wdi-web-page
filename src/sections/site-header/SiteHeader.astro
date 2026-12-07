@@ -1,0 +1,360 @@
+---
+/**
+ * Site header: logo at the left, the menu triggers and plain links centred, a solid button with an
+ * arrow at the right.
+ *
+ * Desktop (from 1024px): every menu opens in ONE morphing panel (Stripe-style). The dark panel lines
+ * up with its trigger, animates width, height and position between triggers and its contents fade
+ * and slide in the direction of travel. Hover or click opens it; Arrow keys, Escape and Tab work;
+ * reduced motion makes every change instant.
+ * Mobile (below 1024px): the burger opens a drawer from the right. Menus become accordion groups
+ * that open with a height animation. The burger stays above the drawer and closes it; focus moves
+ * to the burger and Tab / Shift+Tab loop inside the drawer.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * HeaderMenu.tsx (a React island) runs the morph menu (use-morph-menu.ts) and the drawer
+ * (use-drawer.ts). The state they set lives in data attributes on the root (data-menu-open,
+ * data-morphing, data-drawer-open, data-drawer-closing), on panels (data-active) and on drawer
+ * groups (data-open).
+ */
+
+import {
+	defaultLinks,
+	defaultMenus,
+	type HeaderLabels,
+	type Link,
+	type MenuConfig,
+} from "./content";
+import FlowyMark from "./FlowyMark.astro";
+import HeaderMenu from "./HeaderMenu";
+
+export interface Props {
+	/** Brand name next to the logo mark. */
+	brand?: string;
+	/** Logo link target. */
+	homeHref?: string;
+	/** Menu triggers, each with its own panel (a muted title over columns of links). */
+	menus?: MenuConfig[];
+	/** Plain links after the menu triggers. */
+	links?: Link[];
+	/** Button at the right; null hides it. */
+	cta?: Link | null;
+	/** Current path, to mark the active link with aria-current. */
+	currentPath?: string;
+	/** Screen-reader labels (translate them here): burger open/close, drawer, nav landmarks, logo suffix. */
+	labels?: Partial<HeaderLabels>;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	brand = "Flowy",
+	homeHref = "/",
+	menus = defaultMenus,
+	links = defaultLinks,
+	cta = { label: "Start Free Trial", href: "/sign-up" },
+	currentPath = "",
+	labels: labelProps = {},
+	class: className,
+} = Astro.props;
+
+const labels: HeaderLabels = {
+	openMenu: "Open menu",
+	closeMenu: "Close menu",
+	drawer: "Menu",
+	mainNav: "Main",
+	mobileNav: "Mobile",
+	home: "home",
+	...labelProps,
+};
+
+const uid = `flh-${Math.random().toString(36).slice(2, 8)}`;
+const norm = (p: string) => p.replace(/\/+$/, "") || "/";
+const isCurrent = (href: string) =>
+	!!currentPath && norm(href) === norm(currentPath);
+
+/*
+ * Class strings. Below 1024px is the mobile bar (burger and drawer). The root is a named Tailwind
+ * group, so the state attributes HeaderMenu sets style the parts below. Reduced motion zeroes
+ * every transition.
+ */
+const sans =
+	"font-(family-name:--font-sans,ui-sans-serif,system-ui,-apple-system,Segoe_UI,Roboto,sans-serif)";
+const display =
+	"font-(family-name:--font-display,ui-sans-serif,system-ui,-apple-system,Segoe_UI,Roboto,sans-serif)";
+const focus =
+	"focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#ee5622)";
+const stroke =
+	"fill-none stroke-current stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round]";
+const ease = "cubic-bezier(0.2,0.8,0.2,1)";
+const c = {
+	top: `inline-flex cursor-pointer items-center gap-1 border-none bg-transparent p-0 [font-family:inherit] text-[16px] leading-6 font-medium text-(--color-ink,#1e1a1c) no-underline [transition:color_0.2s] motion-reduce:duration-0! hover:text-(--color-indigo,#4040ff) aria-expanded:text-(--color-indigo,#4040ff) aria-[current=page]:text-(--color-indigo,#4040ff) ${focus}`,
+	chev: `${stroke} [transition:transform_0.25s_${ease}] motion-reduce:duration-0! [[aria-expanded=true]>&]:rotate-180`,
+	bars: `absolute left-[4px] h-[2px] w-6 rounded-[2px] bg-current [transition:transform_0.3s_${ease},opacity_0.2s] motion-reduce:duration-0!`,
+	plink: `inline-block text-[16px] leading-6 font-medium text-(--color-on-night,#ffffff) no-underline [transition:color_0.2s] motion-reduce:duration-0! hover:text-(--color-lime,#e6ff7f) aria-[current=page]:text-(--color-lime,#e6ff7f) ${focus}`,
+	dbody: `invisible h-0 overflow-hidden [transition:height_0.32s_${ease},visibility_0s_linear_0.32s] motion-reduce:duration-0! data-[open=true]:visible data-[open=true]:h-auto data-[open=true]:[transition:height_0.32s_${ease},visibility_0s]`,
+	drow: `flex w-full cursor-pointer items-center justify-between border-none bg-transparent px-0 py-4 text-left [font-family:inherit] text-[18px] font-medium text-inherit no-underline aria-[current=page]:text-(--color-indigo,#4040ff) ${focus}`,
+	dsublink: `flex px-0 py-2 text-[16px] text-(--color-ink-muted,#4b4749) no-underline hover:text-(--color-indigo,#4040ff) aria-[current=page]:text-(--color-indigo,#4040ff) ${focus}`,
+} as const;
+const arrow = "M8 15 15 8M9.5 8H15v5.5";
+---
+
+<header
+	class:list={[
+		"group/hd relative z-50 bg-(--color-bg,#ffffff) text-(--color-ink,#1e1a1c)",
+		sans,
+		className,
+	]}
+	data-section="flowy-site-header"
+>
+	<div
+		class="relative z-3 mx-auto grid h-[88px] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-[72px] max-[1279px]:px-10 max-[1023px]:flex max-[1023px]:h-[82px] max-[1023px]:justify-between max-[1023px]:px-5"
+	>
+		<a
+			class={`inline-flex items-center gap-[6px] justify-self-start text-(--color-ink,#1e1a1c) no-underline ${focus}`}
+			href={homeHref}
+			aria-label={`${brand} ${labels.home}`}
+		>
+			<FlowyMark class="h-[30px] w-[30px]" />
+			<span
+				class={`${display} text-[30px] leading-[42px] font-semibold tracking-[-0.02em]`}
+				>{brand}</span
+			>
+		</a>
+
+		<nav class="max-[1023px]:hidden" aria-label={labels.mainNav}>
+			<ul class="m-0 flex list-none items-center gap-10 p-0" role="list">
+				{menus.map((m, i) => (
+					<li>
+						<button
+							class={c.top}
+							type="button"
+							aria-expanded="false"
+							aria-controls={`${uid}-p${i}`}
+							data-trigger={i}
+						>
+							{m.label}
+							<svg
+								viewBox="0 0 18 18"
+								width="18"
+								height="18"
+								aria-hidden="true"
+								class={c.chev}
+							>
+								<path d="m5 7 4 4 4-4" />
+							</svg>
+						</button>
+					</li>
+				))}
+				{links.map((l) => (
+					<li>
+						<a
+							class={c.top}
+							href={l.href}
+							aria-current={isCurrent(l.href) ? "page" : undefined}
+						>
+							{l.label}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+
+		<!-- Acciones a la derecha: slot "actions" (p. ej. el toggler de tema), el botón y la hamburguesa. -->
+		<div class="flex items-center gap-3 justify-self-end">
+			<slot name="actions" />
+			{cta && (
+				<a
+					class={`inline-flex h-12 items-center gap-[11px] rounded-(--radius-control,0.375rem) bg-(--color-sunken-2,#efeff1) pr-3 pl-3 text-[16px] leading-6 font-medium whitespace-nowrap text-(--color-ink,#1e1a1c) no-underline [transition:background-color_0.25s,color_0.25s] motion-reduce:duration-0! hover:bg-(--color-ink,#1e1a1c) hover:text-(--color-bg,#ffffff) max-[1023px]:hidden ${focus}`}
+					href={cta.href}
+				>
+					{cta.label}
+					<svg
+						viewBox="0 0 23 23"
+						width="23"
+						height="23"
+						aria-hidden="true"
+						class={stroke}
+					>
+						<path d={arrow} />
+					</svg>
+				</a>
+			)}
+
+			<button
+				class={`relative hidden h-8 w-8 cursor-pointer border-none bg-transparent p-0 text-(--color-ink,#1e1a1c) max-[1023px]:block ${focus}`}
+				type="button"
+				aria-expanded="false"
+				aria-controls={`${uid}-drawer`}
+				aria-label={labels.openMenu}
+				data-label-open={labels.openMenu}
+				data-label-close={labels.closeMenu}
+				data-burger
+			>
+				<span
+					class={`${c.bars} top-[8px] group-data-[drawer-open=true]/hd:[transform:translateY(7px)_rotate(45deg)]`}
+				></span><span
+					class={`${c.bars} top-[15px] group-data-[drawer-open=true]/hd:opacity-0`}
+				></span><span
+					class={`${c.bars} top-[22px] group-data-[drawer-open=true]/hd:[transform:translateY(-7px)_rotate(-45deg)]`}
+				></span>
+			</button>
+		</div>
+	</div>
+
+	<div
+		class="pointer-events-none absolute top-[76px] right-0 left-0 z-2 mx-auto max-w-[1440px] max-[1023px]:hidden"
+		data-morph
+	>
+		<div
+			class={`invisible absolute top-0 left-0 h-(--h,290px) w-(--w,600px) overflow-hidden rounded-[12px] bg-(--color-night,#1e1a1c) text-(--color-on-night,#ffffff) opacity-0 [transform:translateX(var(--x,72px))_translateY(8px)] [transition:opacity_0.2s_ease,transform_0.3s_${ease},visibility_0s_linear_0.2s] motion-reduce:duration-0! group-data-[menu-open=true]/hd:pointer-events-auto group-data-[menu-open=true]/hd:visible group-data-[menu-open=true]/hd:opacity-100 group-data-[menu-open=true]/hd:[transform:translateX(var(--x,72px))_translateY(0)] group-data-[menu-open=true]/hd:[transition:opacity_0.2s_ease,transform_0.3s_${ease},visibility_0s] group-data-[menu-open=true]/hd:group-data-[morphing=true]/hd:[transition:opacity_0.2s_ease,transform_0.38s_${ease},width_0.38s_${ease},height_0.38s_${ease},visibility_0s]`}
+			data-box
+		>
+			{menus.map((m, i) => (
+				<div
+					class={`invisible absolute top-0 left-0 w-max max-w-(--max,calc(100vw_-_48px)) opacity-0 [transform:translateX(var(--from,0px))] [transition:opacity_0.22s_ease,transform_0.38s_${ease},visibility_0s_linear_0.22s] motion-reduce:duration-0! data-[active=true]:visible data-[active=true]:opacity-100 data-[active=true]:[transform:none] data-[active=true]:[transition:opacity_0.3s_ease_0.06s,transform_0.38s_${ease},visibility_0s]`}
+					id={`${uid}-p${i}`}
+					data-panel={i}
+					role="region"
+					aria-label={m.label}
+				>
+					<div class="p-6">
+						{m.title && (
+							<p class="mx-0 mt-0 mb-6 text-[16px] leading-6 font-medium text-(--color-on-night-muted,#bcbdbf)">
+								{m.title}
+							</p>
+						)}
+						<div
+							class:list={[
+								"flex justify-between gap-20",
+								m.columns.length > 2 ? "min-w-[552px]" : "min-w-[340px]",
+							]}
+						>
+							{m.columns.map((col) => (
+								<ul
+									class="m-0 grid list-none content-start gap-[10px] p-0"
+									role="list"
+								>
+									{col.map((l) => (
+										<li>
+											<a
+												class={c.plink}
+												href={l.href}
+												aria-current={isCurrent(l.href) ? "page" : undefined}
+											>
+												{l.label}
+											</a>
+										</li>
+									))}
+								</ul>
+							))}
+						</div>
+					</div>
+				</div>
+			))}
+		</div>
+	</div>
+
+	<div
+		class="invisible fixed inset-0 z-1 group-data-[drawer-open=true]/hd:visible group-data-[drawer-closing=true]/hd:visible min-[1024px]:hidden"
+		id={`${uid}-drawer`}
+		data-drawer
+		inert
+	>
+		<div
+			class="absolute inset-0 bg-[color-mix(in_srgb,var(--color-night,#1e1a1c)_45%,transparent)] opacity-0 [transition:opacity_0.12s_ease] group-data-[drawer-open=true]/hd:opacity-100 group-data-[drawer-open=true]/hd:duration-350 motion-reduce:duration-0!"
+			data-backdrop
+		></div>
+		<div
+			class={`absolute top-0 right-0 bottom-0 flex w-[min(360px,88vw)] flex-col overflow-y-auto bg-(--color-bg,#ffffff) px-6 pt-[92px] pb-8 text-(--color-ink,#1e1a1c) [transform:translateX(100%)] [transition:transform_0.12s_ease-in] group-data-[drawer-open=true]/hd:[transform:none] group-data-[drawer-open=true]/hd:[transition:transform_0.4s_${ease}] motion-reduce:duration-0!`}
+			role="dialog"
+			aria-modal="true"
+			aria-label={labels.drawer}
+			data-sheet
+		>
+			<button
+				class={`absolute h-px w-px overflow-hidden [clip:rect(0_0_0_0)] whitespace-nowrap ${focus}`}
+				type="button"
+				tabindex="-1"
+				aria-hidden="true"
+				data-close
+			>
+				{labels.closeMenu}
+			</button>
+			<nav aria-label={labels.mobileNav}>
+				<ul
+					class="m-0 list-none divide-y divide-(--color-line,#e4e4e6) p-0"
+					role="list"
+				>
+					{menus.map((m, i) => (
+						<li>
+							<button
+								class={c.drow}
+								type="button"
+								aria-expanded="false"
+								aria-controls={`${uid}-d${i}`}
+								data-acc
+							>
+								{m.label}
+								<svg
+									viewBox="0 0 18 18"
+									width="18"
+									height="18"
+									aria-hidden="true"
+									class={c.chev}
+								>
+									<path d="m5 7 4 4 4-4" />
+								</svg>
+							</button>
+							<div class={c.dbody} id={`${uid}-d${i}`} data-acc-body>
+								<ul class="m-0 list-none pt-0 pr-0 pb-3 pl-3" role="list">
+									{m.columns.flat().map((l) => (
+										<li>
+											<a
+												class={c.dsublink}
+												href={l.href}
+												aria-current={isCurrent(l.href) ? "page" : undefined}
+											>
+												{l.label}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						</li>
+					))}
+					{links.map((l) => (
+						<li>
+							<a
+								class={c.drow}
+								href={l.href}
+								aria-current={isCurrent(l.href) ? "page" : undefined}
+							>
+								{l.label}
+							</a>
+						</li>
+					))}
+				</ul>
+			</nav>
+			{cta && (
+				<a
+					class={`mt-6 flex h-12 items-center justify-center gap-[11px] rounded-(--radius-control,0.375rem) bg-(--color-ink,#1e1a1c) text-[16px] font-medium text-(--color-bg,#ffffff) no-underline ${focus}`}
+					href={cta.href}
+				>
+					{cta.label}
+					<svg
+						viewBox="0 0 23 23"
+						width="23"
+						height="23"
+						aria-hidden="true"
+						class={stroke}
+					>
+						<path d={arrow} />
+					</svg>
+				</a>
+			)}
+		</div>
+	</div>
+	<!-- client:load: the header is above the fold and its menus must answer the first hover or tap. -->
+	<HeaderMenu client:load />
+</header>

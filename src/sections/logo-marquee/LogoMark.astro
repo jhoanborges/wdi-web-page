@@ -1,0 +1,111 @@
+---
+/**
+ * One client wordmark, 48px tall: an original glyph in one of five styles plus the name.
+ * "boxed" splits the name at "|" and puts a black tile with a white dot between the parts.
+ */
+import type { Logo } from "./types";
+
+export interface Props {
+	logo: Logo;
+}
+
+const { logo } = Astro.props;
+const [first = "", second = ""] = logo.name.split("|");
+const word = "whitespace-nowrap leading-none";
+---
+
+<span
+	class="flex h-12 shrink-0 items-center gap-[6px] dark:opacity-85 dark:grayscale dark:invert"
+>
+	{logo.style === "spark" && (
+		<>
+			<svg
+				class="size-[28px] text-[#f6a623]"
+				viewBox="0 0 28 28"
+				aria-hidden="true"
+			>
+				<path
+					d="M14 1c1 7 4 11 13 13-9 2-12 6-13 13-1-7-4-11-13-13 9-2 12-6 13-13Z"
+					fill="currentColor"
+				/>
+			</svg>
+			<span
+				class:list={[
+					word,
+					"text-[25px] font-bold tracking-[-0.5px] text-[#45444f] italic",
+				]}
+			>
+				{first}
+			</span>
+		</>
+	)}
+	{logo.style === "tm" && (
+		<span
+			class:list={[
+				word,
+				"relative pr-[12px] text-[27px] font-semibold tracking-[-0.8px] text-[#1f1d33]",
+			]}
+		>
+			{first}
+			<span class="absolute top-[-4px] right-0 text-[7px] font-semibold tracking-normal">
+				TM
+			</span>
+		</span>
+	)}
+	{logo.style === "chevron" && (
+		<>
+			<span
+				class:list={[
+					word,
+					"text-[27px] font-extrabold tracking-[-0.6px] text-[#16146b] italic",
+				]}
+			>
+				{first}
+			</span>
+			<svg
+				class="h-[16px] w-[12px] text-[#4f5bea]"
+				viewBox="0 0 12 16"
+				aria-hidden="true"
+			>
+				<path d="M1 1h4l6 7-6 7H1l6-7-6-7Z" fill="currentColor" />
+			</svg>
+		</>
+	)}
+	{logo.style === "boxed" && (
+		<span
+			class:list={[
+				word,
+				"flex items-center gap-[3px] text-[23px] font-medium tracking-[-0.4px] text-black",
+			]}
+		>
+			{first}
+			<svg class="size-[24px]" viewBox="0 0 24 24" aria-hidden="true">
+				<rect width="24" height="24" rx="5" fill="#000" />
+				<circle cx="12" cy="12" r="6" fill="#fff" />
+			</svg>
+			{second}
+		</span>
+	)}
+	{logo.style === "pinwheel" && (
+		<>
+			<svg
+				class="size-[24px] text-[#1fc8b5]"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+			>
+				<path
+					d="M12 2l3 5-3 3-3-3 3-5ZM22 12l-5 3-3-3 3-3 5 3ZM12 22l-3-5 3-3 3 3-3 5ZM2 12l5-3 3 3-3 3-5-3Z"
+					fill="currentColor"
+				/>
+			</svg>
+			<span
+				class:list={[
+					word,
+					"text-[22px] font-semibold tracking-[-0.4px] text-[#0f1b2d]",
+				]}
+			>
+				{first}
+			</span>
+		</>
+	)}
+</span>

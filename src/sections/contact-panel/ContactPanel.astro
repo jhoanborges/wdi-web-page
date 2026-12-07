@@ -1,0 +1,230 @@
+---
+/**
+ * Contact panel: an optional centred heading (eyebrow, title, text), then a dark strip with up to three blocks of contact details (office hours, address,
+ * phone numbers) under a lime hand-drawn loop, then a light grey form card with name and email
+ * side by side, a message field and a dark full-width submit button. Below 768px the details and
+ * the name and email fields stack.
+ *
+ * The form is a demo (no backend): DemoForm.tsx (a React island) checks the required fields in the
+ * browser and shows a short confirmation. SectionMotion.tsx (a React island) rises the parts in.
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ */
+
+import { defaultForm, defaultInfo } from "./content";
+import DemoForm from "./DemoForm";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links (the home page uses "contact"). */
+	id?: string;
+	/** Heading element for the optional title. */
+	headingLevel?: "h1" | "h2";
+	/** Small indigo line above the title. Empty hides it. */
+	eyebrow?: string;
+	/** Centred title above the panel; each array item is one line on wide screens. Empty hides the heading block. */
+	title?: string | string[];
+	/** Paragraph under the title. Empty hides it. */
+	text?: string;
+	/** Contact details on the dark strip: a small label and one or more lines (a line with `href` is a link). */
+	info?: { label: string; lines: { text: string; href?: string }[] }[];
+	/** Show the lime loop at the top of the strip. */
+	doodle?: boolean;
+	/** The form: fields in order (all required; the first two sit side by side), the button label and the two status messages. */
+	form?: {
+		fields: {
+			name: string;
+			label: string;
+			type: "text" | "email" | "tel" | "textarea";
+			autocomplete?: string;
+		}[];
+		submit: string;
+		sent: string;
+		invalid: string;
+		/** Where the form posts without JavaScript. Leave empty for the demo. */
+		action?: string;
+		/** Accessible name of the form. */
+		label?: string;
+	};
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h2",
+	eyebrow = "",
+	title = "",
+	text = "",
+	info = defaultInfo,
+	doodle = true,
+	form = defaultForm,
+	class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const lines = (Array.isArray(title) ? title : [title]).filter(Boolean);
+
+const uid = `${id ?? "contact"}-form`;
+const field =
+	"block w-full rounded-[8px] border border-(--color-line,#e4e4e6) bg-(--color-field,#eceef1) px-4 py-[15px] text-[16px] leading-[22.4px] text-(--color-ink,#1e1a1c) placeholder:text-(--color-ink-soft,#7a7678) transition-[border-color,box-shadow] duration-150 outline-none focus:border-(--color-ink-soft,#7a7678) focus:ring-3 focus:ring-(--color-ink-soft,#7a7678)/20 aria-invalid:border-(--color-danger,#ef4444)";
+const short = form.fields.filter((f) => f.type !== "textarea");
+const long = form.fields.filter((f) => f.type === "textarea");
+---
+
+<section
+	class:list={[
+		"bg-(--color-bg,#ffffff) text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)",
+		className,
+	]}
+	data-section="flowy-contact-panel"
+	id={id}
+>
+	<div
+		class:list={[
+			"mx-auto max-w-[999px] px-[30px] pb-10",
+			lines.length
+				? "pt-[90px] max-md:pt-[60px]"
+				: "pt-[74px] max-md:pt-[30px]",
+		]}
+	>
+		{lines.length > 0 && (
+			<div
+				class:list={[
+					"mx-auto mb-[74px] max-w-[650px] text-center max-md:mb-[30px]",
+					reveal.rise,
+				]}
+				data-enter
+				data-stagger="panel"
+			>
+				{eyebrow && (
+					<p class="m-0 mb-6 text-[18px] leading-[28px] font-semibold text-(--color-indigo,#4040ff) max-md:mb-4">
+						{eyebrow}
+					</p>
+				)}
+				<Heading class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[72px] leading-[82.8px] font-medium tracking-[-3px] max-md:text-[44px] max-md:leading-[52.8px]">
+					{lines.map((line, i) => (
+						<Fragment>
+							{i > 0 && " "}
+							<span class="md:block">{line}</span>
+						</Fragment>
+					))}
+				</Heading>
+				{text && (
+					<p class="m-0 mt-[30px] text-[18px] leading-[32.4px] text-(--color-ink-muted,#4b4749)">
+						{text}
+					</p>
+				)}
+			</div>
+		)}
+		<div
+			class:list={[
+				"relative flex justify-between gap-8 overflow-hidden rounded-[8px] bg-(--color-night,#1e1a1c) p-8 text-(--color-on-night,#ffffff) max-md:flex-col max-md:gap-6 max-md:p-6 max-md:text-center",
+				reveal.rise,
+			]}
+			data-enter
+			data-stagger="panel"
+		>
+			{doodle && (
+				<svg
+					class="pointer-events-none absolute -top-[53px] left-[509px] h-[101px] w-[169px] fill-none stroke-(--color-lime,#e6ff7f) max-md:hidden"
+					viewBox="0 0 169 101"
+					aria-hidden="true"
+				>
+					<path
+						d="M8 62c10 18 50 22 84 16 34-7 62-24 70-46"
+						stroke-width="5"
+						stroke-linecap="round"
+					/>
+					<path
+						d="M16 74c22 10 56 9 80 1"
+						stroke-width="5"
+						stroke-linecap="round"
+					/>
+				</svg>
+			)}
+			{info.map((block) => (
+				<div class="relative min-w-0" data-item="card">
+					<p class="m-0 text-[14px] leading-[20px] font-semibold text-(--color-on-night-muted,#bcbdbf) uppercase">
+						{block.label}
+					</p>
+					<p class="m-0 mt-[19px] text-[18px] leading-[28px] font-medium max-md:mt-[14px]">
+						{block.lines.map((line, i) => (
+							<Fragment>
+								{i > 0 && <br />}
+								{line.href ? (
+									<a
+										class="text-inherit no-underline decoration-1 underline-offset-4 hover:underline"
+										href={line.href}
+									>
+										{line.text}
+									</a>
+								) : (
+									line.text
+								)}
+							</Fragment>
+						))}
+					</p>
+				</div>
+			))}
+		</div>
+		<div
+			class:list={[
+				"mt-[39px] rounded-(--radius-panel,1rem) bg-(--color-sunken,#f7f7f8) pt-[37px] pr-[43px] pb-[47px] pl-[41px] max-md:p-[30px]",
+				reveal.rise,
+			]}
+			data-enter
+			data-stagger="panel"
+		>
+			<form
+				class="flex flex-col gap-[15px]"
+				method="post"
+				action={form.action}
+				aria-label={form.label ?? "Contact form"}
+			>
+				<div class="grid grid-cols-2 gap-[15px] max-md:grid-cols-1">
+					{short.map((f) => (
+						<div>
+							<label class="sr-only" for={`${uid}-${f.name}`}>
+								{f.label}
+							</label>
+							<input
+								class={field}
+								id={`${uid}-${f.name}`}
+								name={f.name}
+								type={f.type === "textarea" ? "text" : f.type}
+								placeholder={f.label}
+								autocomplete={f.autocomplete}
+								required
+							/>
+						</div>
+					))}
+				</div>
+				{long.map((f) => (
+					<div>
+						<label class="sr-only" for={`${uid}-${f.name}`}>
+							{f.label}
+						</label>
+						<textarea
+							class:list={[field, "h-[317px] resize-y max-md:h-[248px]"]}
+							id={`${uid}-${f.name}`}
+							name={f.name}
+							placeholder={f.label}
+							required
+						/>
+					</div>
+				))}
+				<div>
+					<button
+						class="block h-[54px] w-full cursor-pointer rounded-[8px] border-0 bg-(--color-night,#1e1a1c) px-4 text-[16px] font-semibold text-(--color-on-night,#ffffff) transition-colors duration-200 hover:bg-(--color-night-2,#2c272a)"
+						type="submit"
+					>
+						{form.submit}
+					</button>
+					<DemoForm client:idle sent={form.sent} invalid={form.invalid} />
+				</div>
+			</form>
+		</div>
+	</div>
+	<SectionMotion client:load />
+</section>

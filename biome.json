@@ -14,7 +14,8 @@
 			"!**/.astro",
 			"!**/.claude",
 			"!docs/reference",
-			"!**/*.md"
+			"!**/*.md",
+			"!public"
 		]
 	},
 	"formatter": {
@@ -45,5 +46,30 @@
 		"formatter": {
 			"enabled": true
 		}
-	}
+	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["src/sections/**", "src/styles/global.css"],
+			"linter": {
+				"rules": {
+					"a11y": {
+						"noRedundantRoles": "off",
+						"noSvgWithoutTitle": "off",
+						"useSemanticElements": "off"
+					},
+					"suspicious": {
+						"useIterableCallbackReturn": "off"
+					},
+					"complexity": {
+						"noImportantStyles": "off"
+					}
+				}
+			}
+		}
+	]
 }

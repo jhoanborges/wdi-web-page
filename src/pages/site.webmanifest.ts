@@ -1,11 +1,11 @@
 import type { APIRoute } from "astro";
 import { site } from "../data/site";
 
-// Manifest generado desde .env.local (nombre, colores).
+// Manifest generado desde src/data/site.ts (nombre, colores).
 export const GET: APIRoute = () =>
 	new Response(
 		JSON.stringify({
-			name: `${site.name} · ${site.fullName}`,
+			name: site.tagline ? `${site.name} · ${site.tagline}` : site.name,
 			short_name: site.name,
 			lang: site.locale,
 			start_url: "/",
