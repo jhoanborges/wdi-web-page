@@ -1,0 +1,121 @@
+---
+/**
+ * Logo marquee: a centred caption (optionally between two thin rules) over two
+ * rows of client wordmarks that scroll endlessly in opposite directions, with
+ * the row ends fading out. Hovering a row pauses it. Each name draws an
+ * original glyph and lettering (Wordmark.astro, logos.ts).
+ *
+ * Each row repeats its logos four times and slides by half its width per loop
+ * (40s, linear), so the loop is seamless at any screen width. With reduced
+ * motion the rows stand still: one copy, centred and wrapped.
+ *
+ * Styling is Tailwind utilities only, plus one commented @keyframes (the row
+ * scroll); colours and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (client:idle) fades the caption and the rows up 50px as
+ * they scroll in.
+ */
+
+import { defaultRows, defaultTitle } from "./content";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+import Wordmark from "./Wordmark.astro";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Caption above the logos; empty hides it. */
+	title?: string;
+	/** Rows of brand names; each row scrolls the other way from the one above. */
+	rows?: string[][];
+	/** Thin rules either side of the caption (the about and pricing pages). */
+	rules?: boolean;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	title = defaultTitle,
+	rows = defaultRows,
+	rules = false,
+	class: className,
+} = Astro.props;
+const COPIES = 4;
+const rule =
+	"hidden h-px w-[220px] max-w-[18%] flex-none bg-[color-mix(in_srgb,var(--color-ink-soft,#6f6a66)_14%,transparent)] min-[810px]:block";
+---
+
+<section
+	class:list={[
+		"overflow-hidden bg-(--color-bg,#ffffff) pb-[60px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) min-[810px]:pb-[109px]",
+		className,
+	]}
+	data-section="cloudy-logo-marquee"
+	id={id}
+>
+	<div
+		class="mx-auto w-[min(var(--container-site,81rem),100%_-_2.5rem)] min-[810px]:w-[min(var(--container-site,81rem),100%_-_3rem)]"
+	>
+		{title && (
+			<div
+				class:list={[
+					"flex items-center justify-center gap-6 max-[809px]:-mx-2.5",
+					reveal.rise,
+				]}
+				data-enter
+				data-stagger="logos"
+			>
+				{rules && <span class={rule} aria-hidden="true" />}
+				<p class="m-0 text-center text-[1rem] leading-[1.7] text-(--color-ink-muted,#4f4b48)">
+					{title}
+				</p>
+				{rules && <span class={rule} aria-hidden="true" />}
+			</div>
+		)}
+		<div class="mt-10 grid gap-4 min-[810px]:mt-[49px]">
+			{rows.map((names, r) => (
+				<div
+					class:list={["min-w-0", reveal.rise]}
+					data-enter
+					data-stagger="logos"
+					data-item="logo"
+				>
+					<div class="group/marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]">
+						<ul
+							class:list={[
+								"m-0 flex w-max list-none p-0 in-data-[motion=on]:animate-[cloudy-logo-marquee-scroll_40s_linear_infinite] group-hover/marquee:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-6",
+								r % 2 === 1 && "[animation-direction:reverse]",
+							]}
+						>
+							{Array.from({ length: COPIES }, (_, c) =>
+								names.map((name) => (
+									<li
+										class:list={[
+											"flex h-[57px] flex-none items-center px-[35px]",
+											c > 0 && "motion-reduce:hidden",
+										]}
+										aria-hidden={c > 0 ? "true" : undefined}
+									>
+										<Wordmark name={name} />
+									</li>
+								)),
+							)}
+						</ul>
+					</div>
+				</div>
+			))}
+		</div>
+	</div>
+	<SectionMotion client:idle />
+</section>
+
+<style>
+/* Row scroll (40s linear loop, named by the animate utility on each row): the row holds four
+     copies of its logos and slides left by half its width, so copy three lands where copy one
+     started. Odd rows run it in reverse. Reduced motion turns it off with motion-reduce:animate-none. */
+@keyframes cloudy-logo-marquee-scroll {
+	to {
+		transform: translateX(-50%);
+	}
+}
+</style>

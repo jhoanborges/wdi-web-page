@@ -1,0 +1,297 @@
+---
+/**
+ * Feature split: copy on one side (title, text, either two stat columns or a
+ * check list, light button) and a product mockup on the other. One section,
+ * six source blocks, chosen by props:
+ *   media      customers | traffic | photo (brand gradient frame with ribbon art)
+ *              skills | connections (grey frame) | tasks (bare card)
+ *   mediaSide  right | left (desktop); phones stack copy first, or media first
+ *              for skills, connections and tasks
+ *   panel      none | grey (a big grey rounded panel around both columns)
+ * The mockups are HTML/SVG cards (CustomersCard, TrafficCard, SkillsCard,
+ * ConnectionsCard, TasksCard); `photo` shows a photo in the gradient frame.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback, class variants live in layout.ts. SectionMotion.tsx (a React
+ * island, client:idle) fades the copy and the media up 50px as they scroll in,
+ * staggered, and floats the mockup card a little against the scroll.
+ */
+import Emphasis from "../../../components/Emphasis.astro";
+import ConnectionsCard from "./ConnectionsCard.astro";
+import CustomersCard from "./CustomersCard.astro";
+import {
+	type Cta,
+	defaults,
+	type MediaKind,
+	type MockupText,
+	mockupDefaults,
+	type Stat,
+} from "./content";
+import GradientBackdrop from "./GradientBackdrop.astro";
+import {
+	buttons,
+	frames,
+	kinds,
+	type PadBottom,
+	type PadTop,
+	padBottoms,
+	padTops,
+	panels,
+	phoneOrder,
+	sides,
+	tones,
+} from "./layout";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+import SkillsCard from "./SkillsCard.astro";
+import TasksCard from "./TasksCard.astro";
+import TrafficCard from "./TrafficCard.astro";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Heading element for the title. */
+	headingLevel?: "h2" | "h3";
+	/** Title, one string per desktop line (phones rewrap them). */
+	title?: string[];
+	/** Paragraph under the title. */
+	text?: string;
+	/** Two stat columns (title + short line); ignored when `points` is set. */
+	stats?: Stat[];
+	/** Check list items; replaces the stats. */
+	points?: string[];
+	/** Check list in one column or two. */
+	pointColumns?: 1 | 2;
+	/** Light button; null hides it. */
+	cta?: Cta | null;
+	/** What the media column shows. */
+	media?: MediaKind;
+	/** Desktop side of the media column. */
+	mediaSide?: "left" | "right";
+	/** 'grey' wraps both columns in a big grey rounded panel. */
+	panel?: "none" | "grey";
+	/** Title and stat colour. */
+	tone?: "navy" | "ink";
+	/** Space above the block on desktop, in px (phones use a fixed step). */
+	padTop?: PadTop;
+	/** Space below the block on desktop, in px. */
+	padBottom?: PadBottom;
+	/** Photo URL for media="photo" (376 × 398); a neutral slot renders without it. */
+	photo?: string;
+	photoAlt?: string;
+	/** Avatar URLs in the mockups: four customer rows, or the connections centre (first URL). */
+	avatars?: string[];
+	/** Labels and sample numbers drawn in the mockup cards; any kind or key left out keeps its default. */
+	mockup?: Partial<MockupText>;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h2",
+	title = defaults.title,
+	text = defaults.text,
+	stats = defaults.stats,
+	points,
+	pointColumns = 1,
+	cta = defaults.cta,
+	media = "customers",
+	mediaSide = "right",
+	panel = "none",
+	tone = "navy",
+	padTop = 0,
+	padBottom = 80,
+	photo,
+	photoAlt = "",
+	avatars = [],
+	mockup,
+	class: className,
+} = Astro.props;
+
+const t: MockupText = { ...mockupDefaults, ...mockup };
+const k = kinds[media];
+const Heading = headingLevel;
+const Sub = headingLevel === "h2" ? "h3" : "h4";
+const ribbon = media === "customers" ? "corner" : "bottom";
+---
+
+<section
+	class:list={[
+		"bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817)",
+		padTops[padTop],
+		padBottoms[padBottom],
+		className,
+	]}
+	data-section="cloudy-feature-split"
+	id={id}
+>
+	<div class="mx-auto w-[min(var(--container-site,81rem),100%_-_2.5rem)]">
+		<div
+			class:list={[
+				"flex gap-10 lg:items-center lg:justify-between lg:gap-8",
+				phoneOrder[k.mediaFirst ? "mediaFirst" : "copyFirst"],
+				sides[mediaSide],
+				panels[panel],
+			]}
+		>
+			<div class:list={["min-w-0 lg:flex-none", k.column]}>
+				<Heading
+					class:list={[
+						"m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[34px] leading-[1.3] font-semibold tracking-[-2px] lg:text-[42px]",
+						tones[tone],
+						reveal.rise,
+					]}
+					data-enter
+					data-stagger="copy"
+				>
+					{title.map((line, i) => (
+						<>
+							{i > 0 && " "}
+							<span class="lg:block lg:whitespace-nowrap">
+								<Emphasis text={line} />
+							</span>
+						</>
+					))}
+				</Heading>
+				{text && (
+					<p
+						class:list={[
+							"mx-0 mt-4 mb-0 text-[16px] leading-[1.7] text-(--color-ink-muted,#4f4b48)",
+							k.text,
+							reveal.rise,
+						]}
+						data-enter
+						data-stagger="copy"
+					>
+						{text}
+					</p>
+				)}
+				{points && points.length > 0 ? (
+					<ul
+						class:list={[
+							"mx-0 mt-5 mb-0 grid list-none gap-y-4 p-0 lg:mt-[45px] lg:gap-y-3",
+							pointColumns === 2 ? "sm:grid-cols-[285px_1fr]" : "",
+							reveal.rise,
+						]}
+						data-enter
+						data-stagger="copy"
+					>
+						{points.map((point) => (
+							<li class="flex items-center gap-2 text-[16px] leading-[1.7] font-medium text-(--color-ink,#1c1817)">
+								<span
+									class="grid size-5 flex-none place-items-center rounded-(--radius-pill,999px) bg-(--color-ink,#1c1817) text-(--color-bg,#ffffff)"
+									aria-hidden="true"
+								>
+									<svg width="14" height="14" viewBox="0 0 14 14">
+										<path
+											d="M3.5 7.2l2.3 2.3 4.7-4.9"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="1.6"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										/>
+									</svg>
+								</span>
+								{point}
+							</li>
+						))}
+					</ul>
+				) : (
+					stats.length > 0 && (
+						<ul
+							class:list={[
+								"mx-0 mt-[31px] mb-0 grid list-none gap-[10px] p-0 lg:mt-[72px] lg:grid-cols-[176px_176px] lg:gap-x-[71px]",
+								reveal.rise,
+							]}
+							data-enter
+							data-stagger="copy"
+						>
+							{stats.map((s) => (
+								<li data-item="feature">
+									<Sub
+										class:list={[
+											"m-0 text-[18px] leading-[1.7] font-semibold",
+											tones[tone],
+										]}
+									>
+										{s.title}
+									</Sub>
+									<p
+										class:list={[
+											"mx-0 mt-2 mb-0 text-[16px] leading-[1.7] opacity-70 lg:mt-[10px]",
+											tones[tone],
+										]}
+									>
+										{s.text}
+									</p>
+								</li>
+							))}
+						</ul>
+					)
+				)}
+				{cta && (
+					<div
+						class:list={["mt-[26px] lg:mt-10", reveal.rise]}
+						data-enter
+						data-stagger="copy"
+					>
+						<a
+							class:list={[
+								"inline-flex h-[52px] items-center rounded-(--radius-button,16px) px-[22px] text-[14px] leading-[1.7] font-medium text-(--color-ink,#1c1817) no-underline [transition:background-color_0.2s] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe)",
+								buttons[panel],
+							]}
+							href={cta.href}
+						>
+							{cta.label}
+						</a>
+					</div>
+				)}
+			</div>
+			<div
+				class:list={["min-w-0 lg:flex-none", k.size, reveal.rise]}
+				data-enter
+				data-stagger="copy"
+			>
+				<div class:list={["size-full", frames[k.frame]]}>
+					{k.frame === "gradient" && <GradientBackdrop ribbon={ribbon} />}
+					<div
+						class="relative in-data-[motion=on]:translate-y-[calc((var(--scroll-progress,0.5)_-_0.5)*-36px)]"
+						data-parallax
+					>
+						<div class:list={["relative", k.holder]}>
+							<div class:list={["absolute top-0 left-0", k.card]}>
+								{media === "customers" && (
+									<CustomersCard text={t.customers} avatars={avatars} />
+								)}
+								{media === "traffic" && <TrafficCard text={t.traffic} />}
+								{media === "skills" && <SkillsCard text={t.skills} />}
+								{media === "connections" && (
+									<ConnectionsCard text={t.connections} avatar={avatars[0]} />
+								)}
+								{media === "tasks" && <TasksCard text={t.tasks} />}
+								{media === "photo" && (
+									<div class="size-full overflow-hidden rounded-(--radius-card,16px) bg-(--color-surface-2,#efefef)">
+										{photo && (
+											<img
+												class="block size-full object-cover"
+												src={photo}
+												alt={photoAlt}
+												width="376"
+												height="398"
+												loading="lazy"
+												decoding="async"
+											/>
+										)}
+									</div>
+								)}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<SectionMotion client:idle />
+</section>

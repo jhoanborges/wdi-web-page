@@ -1,0 +1,111 @@
+/*
+ * Estilos del núcleo de IA (AiCore.tsx), adaptado del bloque "syntra" de Motion UI Kit con la
+ * paleta de WDI: el naranja del original es el verde de WDI (--color-brand y su versión clara).
+ */
+.n3-root,
+.n3-carousel {
+	--color-n3-ink: var(--color-ink, #1e1a1c);
+	--color-n3-grey: #6f6d69;
+	--color-n3-line: #d9d6d0;
+	--color-n3-accent: var(--color-brand, #175967);
+}
+
+.n3-halo {
+	border-radius: 9999px;
+	background: radial-gradient(
+		closest-side,
+		rgb(255 255 255 / 0.9),
+		rgb(255 255 255 / 0)
+	);
+}
+
+:root.dark .n3-halo {
+	background: radial-gradient(
+		closest-side,
+		rgb(255 255 255 / 0.08),
+		rgb(255 255 255 / 0)
+	);
+}
+
+/* Las órbitas y líneas de construcción se desvanecen hacia el texto en vez de pasar por debajo. */
+.n3-fade-edge {
+	-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%);
+	mask-image: linear-gradient(to right, transparent 0%, #000 14%);
+}
+
+@keyframes n3-float {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(-10px);
+	}
+}
+
+.n3-float {
+	animation: n3-float 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes n3-seam {
+	from {
+		opacity: 0.78;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.n3-seam-pulse {
+	animation: n3-seam 4.8s ease-in-out infinite alternate;
+}
+
+/* Tarjetas de cada capa: vidrio claro que tapa las líneas detrás del texto. */
+/* Las tarjetas son claras en los dos modos (van junto al núcleo blanco): texto oscuro fijo. */
+.n3-stage-card {
+	--color-n3-ink: #1e1a1c;
+	--color-n3-grey: #6f6d69;
+	--color-n3-accent: #175967;
+	color: #1e1a1c;
+	border: 1px solid rgb(23 23 23 / 0.06);
+	border-radius: 1.3em;
+	background: rgb(255 255 255 / 0.86);
+	box-shadow:
+		0 1px 2px rgb(40 50 45 / 0.04),
+		0 14px 34px -18px rgb(30 60 50 / 0.3),
+		inset 0 1px 0 rgb(255 255 255 / 0.9);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+	transition:
+		border-color 300ms ease,
+		box-shadow 300ms ease;
+}
+
+.n3-stage-card-lit {
+	border-color: rgb(95 184 148 / 0.5);
+	box-shadow:
+		0 1px 2px rgb(40 50 45 / 0.04),
+		0 18px 38px -18px rgb(95 184 148 / 0.55),
+		inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+/* En pantallas angostas no caben los logos junto al texto: la tarjeta deja número, ícono y título. */
+@container (max-width: 640px) {
+	.n3-stage-apps {
+		display: none;
+	}
+}
+
+/* Núcleo chico (bajo el texto del capítulo): la tarjeta queda en número, ícono y título. */
+@container (max-width: 520px) {
+	.n3-stage-items,
+	.n3-stage-tag {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.n3-float,
+	.n3-seam-pulse {
+		animation: none;
+	}
+}

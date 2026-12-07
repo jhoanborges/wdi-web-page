@@ -1,0 +1,55 @@
+---
+/**
+ * One 80px app tile on a grey rounded square: a brand icon (`icon`), a text mark (`badge`) or a
+ * built-in glyph (`glyph`), and the app name for screen readers.
+ */
+
+import type { IntegrationApp } from "./content";
+import { glyphs } from "./glyphs";
+
+export interface Props {
+	app: IntegrationApp;
+}
+
+const { app } = Astro.props;
+---
+
+<li
+	class="fx-lift grid size-20 shrink-0 place-items-center rounded-(--radius-card,16px) bg-(--color-surface,#f8f8f8)"
+>
+	{app.icon ? (
+		<svg
+			class="size-10 text-(--color-ink,#1c1817)"
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+		>
+			<path d={app.icon.path} fill={app.icon.color ?? "currentColor"} />
+		</svg>
+	) : app.badge ? (
+		<span
+			class="grid size-10 place-items-center rounded-[9px] text-[17px] leading-none font-bold tracking-[-0.5px]"
+			style={`color:${app.badge.color};background-color:${app.badge.bg}`}
+			aria-hidden="true"
+		>
+			{app.badge.text}
+		</span>
+	) : app.glyph ? (
+		<svg class="size-10" viewBox="0 0 40 40" aria-hidden="true">
+			{glyphs[app.glyph].map((shape) =>
+				"stroke" in shape && shape.stroke ? (
+					<path
+						d={shape.d}
+						fill="none"
+						stroke={shape.stroke}
+						stroke-width={"width" in shape && shape.width ? shape.width : 3.2}
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				) : (
+					<path d={shape.d} fill={"fill" in shape ? shape.fill : undefined} />
+				),
+			)}
+		</svg>
+	) : null}
+	<span class="sr-only">{app.name}</span>
+</li>

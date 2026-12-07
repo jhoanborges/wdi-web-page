@@ -54,7 +54,7 @@
 	},
 	"overrides": [
 		{
-			"includes": ["src/sections/**", "src/styles/global.css"],
+			"includes": ["src/sections/**", "src/styles/global.css", "src/cloudy/**"],
 			"linter": {
 				"rules": {
 					"a11y": {

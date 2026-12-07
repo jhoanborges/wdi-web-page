@@ -8,6 +8,7 @@
  * SectionMotion.tsx (a React island) fades the mockup and the copy up as they scroll in.
  */
 
+import Emphasis from "../../components/Emphasis.astro";
 import {
 	defaultItems,
 	defaultProfile,
@@ -73,7 +74,7 @@ const rowBars = ["w-[69px]", "w-[41px]", "w-[41px]"];
 				{eyebrow && (
 					<p
 						class:list={[
-							"m-0 mb-[26px] flex items-center gap-[11px] text-[18px] leading-[28px] font-medium text-(--color-accent,#ee5622) max-[991px]:justify-center",
+							"m-0 mb-[26px] flex items-center gap-[11px] text-[18px] leading-[28px] font-medium text-(--color-brand,#175967) max-[991px]:justify-center",
 							reveal.rise,
 						]}
 						data-enter
@@ -106,7 +107,15 @@ const rowBars = ["w-[69px]", "w-[41px]", "w-[41px]"];
 					data-stagger="copy"
 				>
 					{title.map((line, i) =>
-						i === 0 ? line : [<br class="max-[1439px]:hidden" />, " ", line],
+						i === 0 ? (
+							<Emphasis text={line} />
+						) : (
+							[
+								<br class="max-[1439px]:hidden" />,
+								" ",
+								<Emphasis text={line} />,
+							]
+						),
 					)}
 				</Heading>
 			</div>
@@ -126,7 +135,7 @@ const rowBars = ["w-[69px]", "w-[41px]", "w-[41px]"];
 							data-item="feature"
 						>
 							<svg
-								class="mt-1 h-[23px] w-[22px] shrink-0 text-(--color-accent,#ee5622)"
+								class="mt-1 h-[23px] w-[22px] shrink-0 text-(--color-brand,#175967)"
 								viewBox="0 0 22 23"
 								fill="none"
 								aria-hidden="true"
@@ -161,7 +170,7 @@ const rowBars = ["w-[69px]", "w-[41px]", "w-[41px]"];
 			aria-hidden="true"
 		>
 			<div
-				class="absolute top-0 left-0 h-[503px] w-[518px] origin-top-left max-[1439px]:scale-[0.8803] max-[991px]:scale-[0.6718] max-[767px]:scale-[0.5792]"
+				class="fx-float fx-float-late absolute top-0 left-0 h-[503px] w-[518px] origin-top-left max-[1439px]:scale-[0.8803] max-[991px]:scale-[0.6718] max-[767px]:scale-[0.5792]"
 			>
 				<div
 					class:list={[

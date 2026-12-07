@@ -1,0 +1,20 @@
+---
+/**
+ * Monta los efectos interactivos de la página (src/lib/fx.ts): titulares que entran palabra por
+ * palabra, botones negros magnéticos y foco de luz en las tarjetas. Va en SiteLayout.
+ * También abre en otra pestaña todos los enlaces a WhatsApp (botones de acción).
+ */
+---
+
+<script>
+import { initEffects } from "../lib/fx";
+
+for (const link of document.querySelectorAll<HTMLAnchorElement>(
+	'a[href^="https://wa.me/"]',
+)) {
+	link.target = "_blank";
+	link.rel = "noopener";
+}
+
+initEffects();
+</script>

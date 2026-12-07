@@ -1,0 +1,81 @@
+---
+/**
+ * Page shell: document head (via SeoHead), skip link and landmarks.
+ * The header and footer are sections too: pass them into the named slots,
+ *   <SiteHeader slot="header" />  ...page sections...  <SiteFooter slot="footer" />
+ */
+import "../styles/global.css";
+import SeoHead from "../components/SeoHead.astro";
+import { site } from "../data/site";
+
+export interface Props {
+	title?: string;
+	description?: string;
+	image?: string;
+	imageAlt?: string;
+	type?: "website" | "article";
+	noindex?: boolean;
+}
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="generator" content={Astro.generator}>
+		<SeoHead {...props} />
+		<!--
+			Tema antes del primer pintado (sin parpadeo). Por defecto sigue al sistema
+			(prefers-color-scheme) y lo sigue en vivo mientras el usuario no elija uno.
+			Al usar el toggler, la elección queda en localStorage("theme").
+			También mantiene <meta name="theme-color"> igual a --color-bg.
+		-->
+		<script is:inline>
+		(() => {
+			const root = document.documentElement;
+			const media = matchMedia("(prefers-color-scheme: dark)");
+			const stored = () => {
+				try {
+					return localStorage.getItem("theme");
+				} catch {
+					return null;
+				}
+			};
+			const apply = () => {
+				const t = stored();
+				root.classList.toggle("dark", t ? t === "dark" : media.matches);
+			};
+			const syncMeta = () => {
+				const meta = document.querySelector('meta[name="theme-color"]');
+				const bg = getComputedStyle(root).getPropertyValue("--color-bg").trim();
+				if (meta && bg) meta.setAttribute("content", bg);
+			};
+			apply();
+			media.addEventListener("change", () => {
+				if (!stored()) apply();
+			});
+			new MutationObserver(syncMeta).observe(root, {
+				attributes: true,
+				attributeFilter: ["class"],
+			});
+			addEventListener("DOMContentLoaded", syncMeta);
+		})();
+		</script>
+	</head>
+	<body class="flex min-h-dvh flex-col antialiased">
+		<a
+			href="#main"
+			class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-pill focus:bg-ink focus:px-4 focus:py-2 focus:font-semibold focus:text-bg"
+		>
+			{site.skipLabel}
+		</a>
+		<slot name="header" />
+		<main id="main" tabindex="-1" class="flex-1 outline-none">
+			<slot />
+		</main>
+		<slot name="footer" />
+	</body>
+</html>

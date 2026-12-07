@@ -33,6 +33,11 @@ export interface Props {
 	brand?: string;
 	/** Logo link target. */
 	homeHref?: string;
+	/**
+	 * Logo image (e.g. the brand mark) and the text drawn right after it (default: brand), so a
+	 * mark that stands for the first letter reads as one word. Without it the Flowy mark renders.
+	 */
+	logo?: { src: string; width: number; height: number; text?: string };
 	/** Menu triggers, each with its own panel (a muted title over columns of links). */
 	menus?: MenuConfig[];
 	/** Plain links after the menu triggers. */
@@ -43,6 +48,11 @@ export interface Props {
 	currentPath?: string;
 	/** Screen-reader labels (translate them here): burger open/close, drawer, nav landmarks, logo suffix. */
 	labels?: Partial<HeaderLabels>;
+	/**
+	 * Lay the header over the first section (fixed, transparent at the top of the page).
+	 * Without it the header is sticky with the page background.
+	 */
+	overlay?: boolean;
 	/** Extra classes on the root element (layout only). */
 	class?: string;
 }
@@ -50,11 +60,13 @@ export interface Props {
 const {
 	brand = "Flowy",
 	homeHref = "/",
+	logo,
 	menus = defaultMenus,
 	links = defaultLinks,
 	cta = { label: "Start Free Trial", href: "/sign-up" },
 	currentPath = "",
 	labels: labelProps = {},
+	overlay = false,
 	class: className,
 } = Astro.props;
 
@@ -101,11 +113,18 @@ const arrow = "M8 15 15 8M9.5 8H15v5.5";
 
 <header
 	class:list={[
-		"group/hd relative z-50 bg-(--color-bg,#ffffff) text-(--color-ink,#1e1a1c)",
+		"group/hd top-0 z-50 text-(--color-ink,#1e1a1c) [transition:background-color_0.3s,box-shadow_0.3s,backdrop-filter_0.3s] motion-reduce:transition-none",
+		// Always in view: fixed over the hero (overlay) or sticky. Once the page scrolls
+		// (data-scrolled, set by the script below) it gets the page colour and a soft shadow.
+		overlay
+			? "fixed inset-x-0 bg-transparent"
+			: "sticky bg-(--color-bg,#ffffff)",
+		"data-scrolled:bg-[color-mix(in_srgb,var(--color-bg,#ffffff)_92%,transparent)] data-scrolled:shadow-[0_1px_0_var(--color-line,#e4e4e6),0_10px_30px_-12px_rgb(0_0_0/0.18)] data-scrolled:backdrop-blur-md dark:data-scrolled:shadow-[0_1px_0_var(--color-line,#343033),0_10px_30px_-12px_rgb(0_0_0/0.7)]",
 		sans,
 		className,
 	]}
 	data-section="flowy-site-header"
+	data-site-header
 >
 	<div
 		class="relative z-3 mx-auto grid h-[88px] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-[72px] max-[1279px]:px-10 max-[1023px]:flex max-[1023px]:h-[82px] max-[1023px]:justify-between max-[1023px]:px-5"
@@ -115,11 +134,32 @@ const arrow = "M8 15 15 8M9.5 8H15v5.5";
 			href={homeHref}
 			aria-label={`${brand} ${labels.home}`}
 		>
-			<FlowyMark class="h-[30px] w-[30px]" />
-			<span
-				class={`${display} text-[30px] leading-[42px] font-semibold tracking-[-0.02em]`}
-				>{brand}</span
-			>
+			{logo ? (
+				<span class="inline-flex items-baseline gap-[1px]">
+					<img
+						class="h-[25px] w-auto dark:brightness-150"
+						src={logo.src}
+						alt=""
+						width={logo.width}
+						height={logo.height}
+						decoding="async"
+					/>
+					<span
+						class={`${display} text-[30px] leading-[42px] font-semibold tracking-[-0.02em]`}
+					>
+						{logo.text ?? brand}
+					</span>
+				</span>
+			) : (
+				<>
+					<FlowyMark class="h-[30px] w-[30px]" />
+					<span
+						class={`${display} text-[30px] leading-[42px] font-semibold tracking-[-0.02em]`}
+					>
+						{brand}
+					</span>
+				</>
+			)}
 		</a>
 
 		<nav class="max-[1023px]:hidden" aria-label={labels.mainNav}>
@@ -165,7 +205,7 @@ const arrow = "M8 15 15 8M9.5 8H15v5.5";
 			<slot name="actions" />
 			{cta && (
 				<a
-					class={`inline-flex h-12 items-center gap-[11px] rounded-(--radius-control,0.375rem) bg-(--color-sunken-2,#efeff1) pr-3 pl-3 text-[16px] leading-6 font-medium whitespace-nowrap text-(--color-ink,#1e1a1c) no-underline [transition:background-color_0.25s,color_0.25s] motion-reduce:duration-0! hover:bg-(--color-ink,#1e1a1c) hover:text-(--color-bg,#ffffff) max-[1023px]:hidden ${focus}`}
+					class={`inline-flex h-12 items-center gap-[11px] rounded-(--radius-control,0.375rem) bg-(--color-secondary,#e8e7e9) pr-3 pl-3 text-[16px] leading-6 font-medium whitespace-nowrap text-(--color-ink,#1e1a1c) no-underline [transition:background-color_0.25s,color_0.25s] motion-reduce:duration-0! hover:bg-(--color-brand,#175967) hover:text-(--color-brand-ink,#ffffff) max-[1023px]:hidden ${focus}`}
 					href={cta.href}
 				>
 					{cta.label}
@@ -338,7 +378,7 @@ const arrow = "M8 15 15 8M9.5 8H15v5.5";
 			</nav>
 			{cta && (
 				<a
-					class={`mt-6 flex h-12 items-center justify-center gap-[11px] rounded-(--radius-control,0.375rem) bg-(--color-ink,#1e1a1c) text-[16px] font-medium text-(--color-bg,#ffffff) no-underline ${focus}`}
+					class={`btn-lime mt-6 flex h-12 items-center justify-center gap-[11px] rounded-[8px] bg-(--color-ink,#1e1a1c) text-[16px] font-medium text-(--color-bg,#ffffff) no-underline transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--color-ink,#1e1a1c)_80%,var(--color-bg,#ffffff))] ${focus}`}
 					href={cta.href}
 				>
 					{cta.label}
@@ -358,3 +398,14 @@ const arrow = "M8 15 15 8M9.5 8H15v5.5";
 	<!-- client:load: the header is above the fold and its menus must answer the first hover or tap. -->
 	<HeaderMenu client:load />
 </header>
+
+<script>
+// Marks the header once the page has scrolled, so it gets its background and shadow.
+const headers = document.querySelectorAll<HTMLElement>("[data-site-header]");
+const update = () => {
+	const scrolled = window.scrollY > 8;
+	for (const h of headers) h.toggleAttribute("data-scrolled", scrolled);
+};
+update();
+window.addEventListener("scroll", update, { passive: true });
+</script>

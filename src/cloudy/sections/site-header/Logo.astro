@@ -1,0 +1,53 @@
+---
+/**
+ * The Cloudy logo: an orange sun of rounded petals and the brand name, or the
+ * customer's own logo image when `src` is set (the name is then read by
+ * screen readers only, through the link's aria-label).
+ */
+interface Props {
+	brand: string;
+	src?: string | null;
+}
+
+const { brand, src = null } = Astro.props;
+const petals = Array.from({ length: 10 }, (_, i) => i * 36);
+---
+
+{src ? (
+	<img
+		class="block h-[38px] w-auto dark:rounded-[8px] dark:bg-white dark:px-1.5 dark:py-1"
+		src={src}
+		alt=""
+		height="38"
+	/>
+) : (
+	<>
+		<svg
+			class="size-[38px] flex-none"
+			viewBox="0 0 38 38"
+			width="38"
+			height="38"
+			aria-hidden="true"
+		>
+			<g>
+				{petals.map((deg, i) => (
+					<rect
+						class={
+							i % 2
+								? "fill-[color-mix(in_srgb,var(--color-orange,#fb611f)_62%,var(--color-peach,#fbccb8))]"
+								: "fill-(--color-orange,#fb611f)"
+						}
+						x="16.9"
+						y="1.5"
+						width="4.2"
+						height="12"
+						rx="2.1"
+						transform={`rotate(${deg} 19 19)`}
+					/>
+				))}
+				<circle class="fill-(--color-orange,#fb611f)" cx="19" cy="19" r="4.6" />
+			</g>
+		</svg>
+		<span>{brand}</span>
+	</>
+)}

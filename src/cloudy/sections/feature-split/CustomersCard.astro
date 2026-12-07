@@ -1,0 +1,50 @@
+---
+/**
+ * "Active customers" card: a title and four rows of round avatar, name and a
+ * short grey bar. 344 × 350px, white, no shadow. Avatars are photo URLs; a
+ * neutral slot renders for any row without one.
+ */
+import type { MockupText } from "./content";
+
+export interface Props {
+	text: MockupText["customers"];
+	avatars?: string[];
+}
+
+const { text, avatars = [] } = Astro.props;
+const bars = ["w-[62px]", "w-[47px]", "w-[62px]", "w-[52px]"];
+---
+
+<div
+	class="size-full rounded-[12px] bg-(--color-bg,#ffffff) px-[23px] pt-[20px] text-(--color-ink,#1c1817)"
+>
+	<p class="m-0 text-[16px] leading-[24px] font-semibold">{text.title}</p>
+	<ul class="mx-0 mt-[52px] mb-0 grid list-none gap-[14.5px] p-0">
+		{text.names.map((name, i) => (
+			<li class="flex items-center gap-[10px]">
+				<span class="block size-[46px] flex-none overflow-hidden rounded-[50%] bg-(--color-surface-2,#efefef)">
+					{avatars[i] && (
+						<img
+							class="block size-full object-cover"
+							src={avatars[i]}
+							alt=""
+							width="46"
+							height="46"
+							loading="lazy"
+							decoding="async"
+						/>
+					)}
+				</span>
+				<span class="grid gap-[8px]">
+					<span class="text-[15px] leading-[18px] font-medium">{name}</span>
+					<span
+						class:list={[
+							"block h-[5px] rounded-[3px] bg-(--color-surface-2,#efefef)",
+							bars[i % bars.length],
+						]}
+					/>
+				</span>
+			</li>
+		))}
+	</ul>
+</div>

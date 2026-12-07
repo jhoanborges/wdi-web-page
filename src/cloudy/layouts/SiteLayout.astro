@@ -1,0 +1,48 @@
+---
+/**
+ * Site shell used by every page: header, the page's sections, the
+ * call-to-action banner and the footer. All of them read src/data/site.ts
+ * through src/lib/nav.ts. Pass `cta={false}` to drop the banner on a page.
+ */
+
+import { AnimatedThemeToggler } from "../../components/AnimatedThemeToggler";
+import { site } from "../data/site";
+import { getCtaProps, getFooterProps, getHeaderProps } from "../lib/nav";
+import CtaBanner from "../sections/cta-banner/CtaBanner.astro";
+import SiteFooter from "../sections/site-footer/SiteFooter.astro";
+import SiteHeader from "../sections/site-header/SiteHeader.astro";
+import BaseLayout from "./BaseLayout.astro";
+
+export interface Props {
+	title?: string;
+	description?: string;
+	image?: string;
+	imageAlt?: string;
+	type?: "website" | "article";
+	noindex?: boolean;
+	/** Show the call-to-action banner above the footer. */
+	cta?: boolean;
+	/** Draw the header over the page's first section (transparent, the home hero). */
+	overlayHeader?: boolean;
+}
+
+const { cta = true, overlayHeader = false, ...seo } = Astro.props;
+---
+
+<BaseLayout {...seo}>
+	<SiteHeader
+		slot="header"
+		{...getHeaderProps(Astro.url.pathname)}
+		overlay={overlayHeader}
+	>
+		<AnimatedThemeToggler
+			slot="actions"
+			client:load
+			label={site.themeToggleLabel}
+			className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-button,16px) border-none bg-(--color-bg,#ffffff)/70 text-(--color-ink,#1c1817) [transition:background-color_0.2s,color_0.2s] hover:bg-(--color-ink,#1c1817) hover:text-(--color-bg,#ffffff) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe) motion-reduce:transition-none min-[810px]:size-[52px]"
+		/>
+	</SiteHeader>
+	<slot />
+	{cta && <CtaBanner slot="footer" {...getCtaProps()} />}
+	<SiteFooter slot="footer" {...getFooterProps()} />
+</BaseLayout>

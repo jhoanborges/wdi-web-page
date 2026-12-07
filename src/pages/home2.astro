@@ -1,0 +1,42 @@
+---
+/**
+ * /home2 (noindex): la home completa del template Cloudy (MIT, en src/cloudy/), para comparar. hero con tarjetas flotantes bajo el header
+ * transparente, cinta de fortalezas, servicios, nosotros, señales, valores, cifras,
+ * tecnologías, proceso y contacto. La página solo compone secciones; los textos viven en
+ * src/cloudy/content/pages/home.ts.
+ */
+import {
+	contactSection,
+	featureCards,
+	hero,
+	integrations,
+	splitCustomers,
+	splitPhoto,
+	splitTraffic,
+	stats,
+	tools,
+} from "../cloudy/content/pages/home";
+import SiteLayout from "../cloudy/layouts/SiteLayout.astro";
+import { getLogoProps } from "../cloudy/lib/nav";
+import ContactSplit from "../cloudy/sections/contact-split/ContactSplit.astro";
+import FeatureCards from "../cloudy/sections/feature-cards/FeatureCards.astro";
+import FeatureSplit from "../cloudy/sections/feature-split/FeatureSplit.astro";
+import HeroHome from "../cloudy/sections/hero-home/HeroHome.astro";
+import IntegrationGrid from "../cloudy/sections/integration-grid/IntegrationGrid.astro";
+import LogoMarquee from "../cloudy/sections/logo-marquee/LogoMarquee.astro";
+import StatsBand from "../cloudy/sections/stats-band/StatsBand.astro";
+import ToolCards from "../cloudy/sections/tool-cards/ToolCards.astro";
+---
+
+<SiteLayout overlayHeader noindex>
+	<HeroHome {...hero} />
+	<LogoMarquee {...getLogoProps()} />
+	<FeatureCards {...featureCards} />
+	<FeatureSplit {...splitCustomers} />
+	<FeatureSplit {...splitTraffic} />
+	<FeatureSplit {...splitPhoto} />
+	<StatsBand {...stats} />
+	<IntegrationGrid {...integrations} />
+	<ToolCards {...tools} />
+	<ContactSplit {...contactSection} />
+</SiteLayout>

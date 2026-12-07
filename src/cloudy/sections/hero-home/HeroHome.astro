@@ -1,0 +1,201 @@
+---
+/**
+ * Floating cards hero: a soft peach, pink and violet wash with a slanted white
+ * lower edge; on the left a pill eyebrow, a three-line headline, a lead, a
+ * dark button and a small note; on the right tilted dashboard cards (a bar
+ * chart report and a gauge overview) with two portrait tiles. On phones the
+ * text centres and the cards sit below it, scaled down.
+ *
+ * The section starts at the page top and pads its content below a 92px
+ * overlay header (`padTop` changes that).
+ *
+ * Dark mode: each layer of the wash has a `dark:` twin in the same hues, darker and less
+ * saturated, so the glow reads on the dark page (the white wedge follows --color-bg).
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback, so the section also renders in a project without them.
+ * SectionMotion.tsx (React island, client:load) plays the entrance on load
+ * (text and cards fade up, staggered) and drives the scroll parallax of the
+ * cards (each drifts at its own rate); the portraits float gently while
+ * motion is on (the @keyframes in the <style> below).
+ */
+import Emphasis from "../../../components/Emphasis.astro";
+import Cards from "./Cards.astro";
+import {
+	defaultCardsText,
+	defaultCta,
+	defaultEyebrow,
+	defaultNote,
+	defaultText,
+	defaultTitle,
+	type HeroCardsText,
+} from "./content";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Heading element for the title (one h1 per page). */
+	headingLevel?: "h1" | "h2";
+	/** Pill label above the title; empty hides it. */
+	eyebrow?: string;
+	/** Title, one string per line. */
+	title?: string[];
+	text?: string;
+	/** Dark button; null hides it. */
+	cta?: { label: string; href: string } | null;
+	/** Small line under the button; empty hides it. */
+	note?: string;
+	/** Labels and sample figures in the two cards. */
+	cardsText?: HeroCardsText;
+	/** Two portrait tile URLs (top, bottom); neutral slots without them. */
+	portraits?: string[];
+	portraitAlts?: string[];
+	/** Small avatar URLs at the foot of the chart bars (left to right). */
+	avatars?: string[];
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h1",
+	eyebrow = defaultEyebrow,
+	title = defaultTitle,
+	text = defaultText,
+	cta = defaultCta,
+	note = defaultNote,
+	cardsText = defaultCardsText,
+	portraits = [],
+	portraitAlts = [],
+	avatars = [],
+	class: className,
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<section
+	data-section="cloudy-hero-home"
+	id={id}
+	class:list={[
+		"relative isolate overflow-hidden bg-[#fcf3f3] pt-[121px] dark:bg-[#1a1418] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817) min-[1200px]:h-[937px] min-[1200px]:pt-[181px]",
+		className,
+	]}
+>
+	<!-- Background wash: a lilac glow top left, a pink band rising to a pale arc, violet on the right;
+       on phones a warm pink fade towards the bottom. A white wedge cuts the bottom edge. -->
+	<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+		<div
+			class="absolute inset-0 bg-[radial-gradient(42%_55%_at_48%_8%,#f9ebfd_0%,transparent_70%)] dark:bg-[radial-gradient(42%_55%_at_48%_8%,#2d1f38_0%,transparent_70%)]"
+		></div>
+		<div
+			class="absolute inset-0 bg-[radial-gradient(circle_at_calc(50%+735px)_500px,#fbe7ec_0px,#fbe7ec_480px,#f6aab6_515px,rgb(246_170_182/0)_575px)] max-[1199px]:hidden dark:bg-[radial-gradient(circle_at_calc(50%+735px)_500px,#241820_0px,#241820_480px,#7a3550_515px,rgb(122_53_80/0)_575px)]"
+		></div>
+		<div
+			class="absolute top-[300px] left-[calc(50%+80px)] h-[380px] w-[220px] -translate-x-1/2 rotate-[25deg] rounded-full bg-[#f8c7bd] blur-[70px] dark:bg-[#6a3a34] max-[1199px]:hidden"
+		></div>
+		<div
+			class="absolute top-[560px] left-[calc(50%+100px)] h-[440px] w-[250px] -translate-x-1/2 rotate-[34deg] rounded-full bg-[#ec8593] blur-[60px] dark:bg-[#8a3048] max-[1199px]:hidden"
+		></div>
+		<div
+			class="absolute inset-0 bg-[radial-gradient(26%_45%_at_100%_52%,#a3a6ff_0%,#bdb9f8_45%,transparent_100%)] max-[1199px]:hidden dark:bg-[radial-gradient(26%_45%_at_100%_52%,#4a46b8_0%,#332f6e_45%,transparent_100%)]"
+		></div>
+		<div
+			class="absolute inset-0 bg-[linear-gradient(170deg,transparent_38%,#f6d4da_55%,#ea90a4_78%,#e3718f_100%),radial-gradient(45%_22%_at_100%_42%,#d7c3ee_0%,transparent_100%)] min-[1200px]:hidden dark:bg-[linear-gradient(170deg,transparent_38%,#2e1b24_55%,#5e2438_78%,#73283f_100%),radial-gradient(45%_22%_at_100%_42%,#332a52_0%,transparent_100%)]"
+		></div>
+		<svg
+			class="absolute bottom-[-1px] left-0 h-[64px] w-full min-[1200px]:h-[234px]"
+			viewBox="0 0 100 100"
+			preserveAspectRatio="none"
+		>
+			<path d="M0 100 100 0V100Z" fill="var(--color-bg,#ffffff)" />
+		</svg>
+	</div>
+
+	<div class="mx-auto w-[calc(100%-40px)] max-w-(--container-site,81rem)">
+		<div
+			class="mx-auto max-w-[580px] text-center min-[1200px]:mx-0 min-[1200px]:text-left"
+		>
+			{eyebrow && (
+				<div data-enter data-stagger="copy" class={reveal.rise}>
+					<p class="inline-block rounded-(--radius-pill,999px) bg-(--color-bg,#ffffff) px-[13px] py-[5px] text-[12px] leading-[1.7] font-semibold tracking-[0.5px] text-(--color-brand,#175967) uppercase">
+						{eyebrow}
+					</p>
+				</div>
+			)}
+			<Heading
+				data-enter
+				data-stagger="copy"
+				class:list={[
+					"mt-[25px] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[42px] leading-[1.2] font-semibold tracking-[-2px] min-[1200px]:text-[68px] min-[1200px]:tracking-[-4px]",
+					reveal.rise,
+				]}
+			>
+				{title.map((line) => (
+					<span class="block">
+						<Emphasis text={line} />
+					</span>
+				))}
+			</Heading>
+			{text && (
+				<p
+					data-enter
+					data-stagger="copy"
+					class:list={[
+						"mt-[25px] text-[18px] leading-[1.7] text-(--color-ink-muted,#4f4b48) min-[1200px]:mt-6",
+						reveal.rise,
+					]}
+				>
+					{text}
+				</p>
+			)}
+			{(cta || note) && (
+				<div
+					data-enter
+					data-stagger="copy"
+					class:list={["mt-[31px] min-[1200px]:mt-8", reveal.rise]}
+				>
+					{cta && (
+						<a
+							href={cta.href}
+							class="inline-flex h-[52px] items-center rounded-(--radius-button,16px) bg-(--color-dark,#1c1817) pr-[22px] pl-6 text-[14px] leading-[1.7] font-medium text-(--color-dark-ink,#ffffff) [transition:background-color_0.2s] hover:bg-[color-mix(in_srgb,var(--color-dark,#1c1817)_80%,black)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe)"
+						>
+							{cta.label}
+						</a>
+					)}
+					{note && (
+						<p class="mt-3 text-[14px] leading-[1.8] text-(--color-ink-muted,#4f4b48)">
+							{note}
+						</p>
+					)}
+				</div>
+			)}
+		</div>
+	</div>
+
+	<div
+		class="mx-auto mt-4 w-[580px] pb-[150px] max-[1199px]:[zoom:0.8] max-[809px]:[zoom:0.58] min-[1200px]:absolute min-[1200px]:top-[140px] min-[1200px]:left-[calc(50%+56px)] min-[1200px]:mt-0 min-[1200px]:pb-0"
+	>
+		<Cards
+			text={cardsText}
+			portraits={portraits}
+			portraitAlts={portraitAlts}
+			avatars={avatars}
+		/>
+	</div>
+	<SectionMotion client:load />
+</section>
+
+<style>
+/* Idle float of the portrait tiles (only while scroll motion is on). */
+@keyframes cloudy-hero-home-float {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+	50% {
+		translate: 0 -8px;
+	}
+}
+</style>

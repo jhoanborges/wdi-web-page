@@ -1,0 +1,75 @@
+---
+/**
+ * One labelled form field: the label, a white input (or textarea) with the
+ * muted field border and focus ring, and an error line the demo form fills in.
+ */
+export interface Props {
+	name: string;
+	label: string;
+	placeholder: string;
+	type?: "text" | "email" | "textarea";
+	autocomplete?: string;
+	required?: boolean;
+	/** Error messages read by the demo form (empty / invalid). */
+	error?: string;
+	invalid?: string;
+	/** Unique prefix for the ids on this page. */
+	uid: string;
+	class?: string;
+}
+
+const {
+	name,
+	label,
+	placeholder,
+	type = "text",
+	autocomplete,
+	required = false,
+	error,
+	invalid,
+	uid,
+	class: className,
+} = Astro.props;
+const id = `${uid}-${name}`;
+const errorId = `${id}-error`;
+const control =
+	"block w-full rounded-[10px] border border-(--color-line,#ececec) bg-(--color-bg,#ffffff) px-[18px] text-[16px] leading-[27.2px] text-(--color-ink,#1c1817) placeholder:text-(--color-ink-muted,#4f4b48) transition-[border-color,outline-color] duration-150 outline-2 outline-offset-0 outline-transparent focus:border-(--color-ink-soft,#6f6a66) focus-visible:outline-[color-mix(in_srgb,var(--color-ink-soft,#6f6a66)_25%,transparent)] aria-invalid:border-(--color-orange,#fb611f)";
+---
+
+<div class:list={["grid content-start gap-4", className]}>
+	<label
+		class="text-[16px] leading-[27.2px] font-medium text-(--color-ink,#1c1817)"
+		for={id}
+		>{label}</label
+	>
+	{type === "textarea" ? (
+		<textarea
+			class:list={[control, "h-[118px] resize-y py-[17px]"]}
+			id={id}
+			name={name}
+			placeholder={placeholder}
+			required={required}
+			data-error={error}
+			aria-describedby={errorId}
+		/>
+	) : (
+		<input
+			class:list={[control, "h-[63px]"]}
+			id={id}
+			name={name}
+			type={type}
+			placeholder={placeholder}
+			autocomplete={autocomplete}
+			required={required}
+			data-error={error}
+			data-invalid={invalid}
+			aria-describedby={errorId}
+		/>
+	)}
+	<p
+		class="m-0 -mt-2 text-[14px] leading-[22px] font-medium text-[color-mix(in_srgb,var(--color-orange,#fb611f)_80%,black)]"
+		id={errorId}
+		data-error-for={name}
+		hidden
+	></p>
+</div>

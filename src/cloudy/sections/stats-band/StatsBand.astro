@@ -1,0 +1,115 @@
+---
+/**
+ * Stats band: a dark rounded band with a faint grid, three big numbers with a
+ * caption each, and a lighter panel on the right with a title, a line of text
+ * and a button.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback, so the section also renders in a project without them.
+ * SectionMotion.tsx (React island, client:idle) fades the stats and the panel
+ * in, rising 50px and staggered. CountUp.tsx (React island, client:idle)
+ * counts each number up from zero when it comes into view.
+ */
+
+import Emphasis from "../../../components/Emphasis.astro";
+import CountUp from "./CountUp";
+import {
+	defaultPanel,
+	defaultStats,
+	type Stat,
+	type StatsPanel,
+} from "./content";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Heading element for the panel title. */
+	headingLevel?: "h2" | "h3";
+	/** The big numbers, in order (three fill the band on desktop). */
+	stats?: Stat[];
+	/** The panel on the right: title, text and button (null hides the button). */
+	panel?: StatsPanel;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h2",
+	stats = defaultStats,
+	panel = defaultPanel,
+	class: className,
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<section
+	data-section="cloudy-stats-band"
+	id={id}
+	class:list={[
+		"bg-(--color-bg,#ffffff) pt-[60px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) min-[810px]:pt-[62px]",
+		className,
+	]}
+>
+	<div
+		class="fx-expand relative mx-auto flex w-[calc(100%-40px)] max-w-(--container-site,81rem) flex-col gap-[39px] overflow-hidden rounded-(--radius-card,16px) bg-(--color-dark,#1c1817) px-[15px] pt-[44px] pb-[45px] text-(--color-dark-ink,#ffffff) dark:bg-(--color-night-2,#2a2629) dark:text-(--color-ink,#f2f0f1) min-[810px]:min-h-[378px] min-[810px]:flex-row min-[810px]:items-center min-[810px]:justify-between min-[810px]:gap-6 min-[810px]:py-[15px] min-[810px]:pr-[15px] min-[1200px]:pl-[100px] min-[810px]:pl-10"
+	>
+		<!-- Faint 80px grid, fading out from the stats towards the edges. -->
+		<div
+			aria-hidden="true"
+			class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-size-[80px_80px] bg-position-[41px_-12px] mask-[radial-gradient(ellipse_45%_60%_at_32%_50%,black_30%,transparent_100%)]"
+		></div>
+		<ul
+			class="relative grid list-none gap-[30px] p-0 text-center min-[810px]:flex min-[810px]:gap-[69px] min-[810px]:text-left"
+		>
+			{stats.map((stat) => (
+				<li
+					data-item="stat"
+					data-enter
+					data-stagger="stats"
+					class:list={["min-[810px]:w-[211px]", reveal.rise]}
+				>
+					<p class="text-[36px] leading-[1.3] font-medium tracking-[-2px] tabular-nums min-[810px]:text-[56px] min-[810px]:tracking-[-3px]">
+						<span aria-hidden="true" data-count>
+							{stat.value}
+						</span>
+						<span class="sr-only">{stat.value}</span>
+					</p>
+					<p class="mt-[10px] text-[16px] leading-[1.7] text-[color-mix(in_srgb,var(--color-surface,#f8f8f8)_70%,transparent)] dark:text-(--color-ink-muted,#c9c5c7)">
+						{stat.label}
+					</p>
+				</li>
+			))}
+		</ul>
+		<div
+			data-enter
+			class:list={[
+				"relative rounded-[12px] bg-[rgb(255_255_255/0.1)] px-[30px] py-[22px] text-center min-[810px]:flex min-[810px]:min-h-[348px] min-[810px]:w-[374px] min-[810px]:shrink-0 min-[810px]:flex-col min-[810px]:justify-center min-[810px]:rounded-[0_12px_12px_0] min-[810px]:px-[60px] min-[810px]:py-[70px] min-[810px]:text-left",
+				reveal.rise,
+			]}
+		>
+			<Heading
+				class="font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[24px] leading-[1.6] font-semibold tracking-[-0.7px]"
+			>
+				<Emphasis text={panel.title} onDark />
+			</Heading>
+			<p
+				class="mt-[13px] text-[16px] leading-[1.7] text-[color-mix(in_srgb,var(--color-surface,#f8f8f8)_80%,transparent)] dark:text-(--color-ink-muted,#c9c5c7)"
+			>
+				{panel.text}
+			</p>
+			{panel.cta && (
+				<a
+					href={panel.cta.href}
+					class="btn-lime mt-[23px] inline-flex h-[52px] items-center rounded-[8px] bg-(--color-dark,#1c1817) pr-[22px] pl-6 text-[14px] leading-[1.7] font-medium text-(--color-dark-ink,#ffffff) [transition:background-color_0.2s] hover:bg-[color-mix(in_srgb,var(--color-dark,#1c1817)_80%,var(--color-bg,#ffffff))] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe) min-[810px]:self-start"
+				>
+					{panel.cta.label}
+				</a>
+			)}
+		</div>
+	</div>
+	<CountUp client:idle />
+	<SectionMotion client:idle />
+</section>

@@ -1,0 +1,28 @@
+---
+/**
+ * Texto con énfasis Aurora (Magic UI, https://magicui.design/docs/components/aurora-text, MIT).
+ * Las partes entre asteriscos (`Nueve áreas para mejorar *tu empresa*`) se pintan con el
+ * degradado animado; el resto queda igual. Sin asteriscos devuelve el texto tal cual.
+ *
+ * Versión en CSS puro (sin isla de React): las clases están en src/styles/aurora.css.
+ * Un solo texto (sin copia oculta), así que al copiar no se duplica y los lectores de
+ * pantalla lo leen normal. Sin el vaivén del original: solo un pulso suave.
+ *
+ * `onDark`: sobre una banda oscura (también en modo claro) usa la paleta clara de la aurora.
+ */
+interface Props {
+	text: string;
+	onDark?: boolean;
+}
+
+const { text, onDark = false } = Astro.props;
+const parts = text.split(/\*([^*]+)\*/);
+---
+
+{parts.map((part, i) =>
+	i % 2 === 0 ? (
+		part
+	) : (
+		<span class:list={["aurora-text", onDark && "aurora-dark"]}>{part}</span>
+	),
+)}

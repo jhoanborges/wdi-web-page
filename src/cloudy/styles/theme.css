@@ -1,0 +1,92 @@
+/*
+ * Design tokens for Cloudy: every colour, font, radius and width of the site.
+ *
+ * Change a value here and every page and section follows. `@theme static`
+ * emits each token both as a Tailwind utility (bg-surface, text-ink-muted,
+ * rounded-card, max-w-site, ...) and as a :root custom property. Sections read
+ * the custom properties with built-in fallbacks equal to these values, so a
+ * section copied into another project still renders, and adopts that
+ * project's look when it defines the same names. Keep the names; change the values.
+ */
+@theme static {
+	/* Surfaces */
+	--color-bg: #ffffff;
+	--color-surface: #f8f8f8; /* grey panels: feature panels, testimonial, story band, plans */
+	--color-surface-2: #efefef; /* tiles inside mockups, inactive toggle */
+	--color-line: #ececec; /* row dividers, form field borders */
+
+	/* Text */
+	--color-ink: #1c1817; /* headings, buttons */
+	--color-ink-muted: #4f4b48; /* body copy */
+	--color-ink-soft: #6f6a66; /* captions inside mockups */
+	--color-navy: #100d30; /* legal headings, list bullets */
+
+	/* Brand */
+	--color-brand: #175967; /* color principal de WDI (logo): etiquetas de sección */
+	--color-brand-ink: #ffffff;
+	--color-secondary: #e8e7e9; /* botones secundarios (gris) */
+	--color-accent: #594ffe; /* violet: active toggle, badges, chart bars, gradient core */
+	--color-accent-ink: #ffffff;
+	--color-accent-2: #3b48ff; /* deeper blue: links in mockups */
+	--color-orange: #fb611f; /* logo petals, dates, form button, checks, chart fills */
+	--color-orange-ink: #ffffff;
+	--color-peach: #fbccb8; /* warm end of the brand gradient */
+
+	/* Dark */
+	--color-dark: #1c1817; /* dark buttons */
+	--color-dark-ink: #ffffff;
+	--color-night: #141414; /* stats band */
+	--color-night-2: #262322; /* card inside the stats band */
+
+	/* Type */
+	--font-display:
+		"Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system,
+		"Segoe UI", Roboto, sans-serif;
+	--font-sans:
+		"Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system,
+		"Segoe UI", Roboto, sans-serif;
+
+	/* Radii */
+	--radius-button: 16px;
+	--radius-card: 16px;
+	--radius-panel: 24px;
+	--radius-pill: 999px;
+
+	/* Layout */
+	--container-site: 81rem; /* 1296px content width */
+}
+
+/*
+ * Modo oscuro. BaseLayout pone la clase `dark` en <html> antes del primer pintado: sigue al
+ * sistema (prefers-color-scheme) hasta que el usuario elige un tema con el toggler.
+ * Redefine los mismos tokens, así que cada sección cambia sola.
+ *
+ * Buenas prácticas (tonal, no invertido):
+ * - Fondo casi negro (#141215), no #000; capas un paso más claras (surface, surface-2).
+ * - Texto en blanco suave (#f2f0f1), no #fff puro. Contraste sobre bg, surface y surface-2:
+ *   ink 13.5–16.4:1 · ink-muted 9–10.9:1 · ink-soft 6.2–7.5:1.
+ * - Violeta aclarado (#8b84ff, 5–6:1 como texto); sobre él el texto pasa a oscuro (accent-ink).
+ * - Los botones oscuros (--color-dark) se vuelven claros para no perderse en el fondo.
+ */
+:root.dark {
+	color-scheme: dark;
+	--color-bg: #141215;
+	--color-surface: #1c1a1e;
+	--color-surface-2: #27242a;
+	--color-line: #322f36;
+	--color-ink: #f2f0f1;
+	--color-ink-muted: #c9c5c7;
+	--color-ink-soft: #a8a3a6;
+	--color-navy: #e4e2f5;
+	--color-accent: #8b84ff;
+	--color-accent-ink: #141215;
+	--color-accent-2: #8c94ff;
+	--color-peach: #7a4632;
+	--color-dark: #f2f0f1;
+	--color-dark-ink: #141215;
+	--color-night: #1c1a1e;
+	--color-night-2: #2a2629;
+	--color-brand: #5fb894;
+	--color-brand-ink: #0f1a1d;
+	--color-secondary: #2f2b30;
+}

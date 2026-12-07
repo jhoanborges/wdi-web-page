@@ -11,9 +11,9 @@
  * - `label` sets the accessible name (screen readers), default "Toggle dark mode".
  */
 
-import { Moon, Sun } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Moon, Sun } from "./icons";
 
 export type TransitionVariant =
 	| "circle"

@@ -1,0 +1,14 @@
+---
+/**
+ * Count-up for every figure on the page: any element with `data-countup` counts its numbers up
+ * from 0 the first time it scrolls into view (see src/lib/count-up.ts). The element should be
+ * aria-hidden with the final value in an sr-only sibling, or sit inside an aria-hidden mockup,
+ * so screen readers only hear the final value. Nothing moves under reduced motion.
+ */
+---
+
+<script>
+import { observeCountUps } from "../lib/count-up";
+
+observeCountUps(document.querySelectorAll<HTMLElement>("[data-countup]"));
+</script>

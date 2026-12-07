@@ -1,0 +1,81 @@
+/*
+ * Global stylesheet: Tailwind CSS, the design tokens and a small base layer.
+ *
+ * Only pages and layouts rely on this file. Sections in src/sections/ never
+ * need it: they are styled with Tailwind utility classes that read the theme
+ * tokens with fallbacks (`bg-(--color-accent,#…)`), so they also work when
+ * copied into another Tailwind v4 project.
+ * Font packages (e.g. @fontsource-variable/<family>) are imported here too.
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "./theme.css";
+@import "../../styles/aurora.css";
+
+/* `dark:` de Tailwind sigue a la clase .dark que pone BaseLayout (tema del sistema o elegido). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The design specs quote class names in prose; keep Tailwind from turning them into CSS. */
+@source not "../**/DESIGN.md";
+@source not "../../*.md";
+@source not "../../.aymu";
+
+@layer base {
+	html {
+		background-color: var(--color-bg);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		-webkit-text-size-adjust: 100%;
+		text-rendering: optimizeLegibility;
+	}
+
+	body {
+		min-height: 100dvh;
+		overflow-x: clip;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+		color: var(--color-ink);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}
+
+/*
+ * Transición del AnimatedThemeToggler (Magic UI): la vista nueva se revela con un clip-path
+ * animado desde el botón. Sin la animación por defecto del navegador ni mezcla de capas.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+:root[data-magicui-theme-vt="active"]::view-transition-new(root) {
+	clip-path: var(--magicui-theme-vt-clip-from);
+}
+
+:root[data-magicui-theme-vt="active"]::view-transition-group(root) {
+	animation-duration: var(--magicui-theme-toggle-vt-duration, 400ms);
+}

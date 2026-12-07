@@ -1,0 +1,59 @@
+/*
+ * Ritmo vertical único de la home: el mismo espacio entre todas las secciones.
+ *
+ * --section-space: 112px en escritorio, 88px bajo 900px y 72px bajo 560px.
+ *
+ * - Secciones sobre el fondo de la página (y las de tarjeta, como la banda de cifras o el
+ *   banner CTA): sin padding vertical y con `margin-block: var(--section-space)`. Los márgenes
+ *   de secciones vecinas se colapsan (también a través de los <div class="cloudy">), así que
+ *   entre dos de ellas queda exactamente un --section-space.
+ * - Bandas (fondo propio a todo el ancho: DarkSplit, AppGrid, AiScroll, AiCore): sin margen, para que dos
+ *   bandas seguidas se toquen (sin franja blanca entre ellas) y los fondos se intercalen. Por
+ *   dentro llevan el mismo --section-space como padding; el blanco antes y después lo da el
+ *   margen de la sección vecina. AiScroll es un escenario de pantalla completa: sin padding.
+ * - Quedan fuera el hero y la banda de logos, que van pegados al hero por diseño.
+ *
+ * Fuera de capa, para ganar a los `pt-*`/`pb-*` de Tailwind de cada sección.
+ */
+:root {
+	--section-space: 112px;
+}
+
+@media (max-width: 900px) {
+	:root {
+		--section-space: 88px;
+	}
+}
+
+@media (max-width: 560px) {
+	:root {
+		--section-space: 72px;
+	}
+}
+
+main
+	[data-section]:not(
+		[data-section="flowy-hero-leads"],
+		[data-section="flowy-logo-marquee"],
+		[data-section$="-header"],
+		[data-section$="-footer"]
+	) {
+	margin-block: var(--section-space);
+	padding-block: 0;
+}
+
+/* Bandas. Doble atributo: más específico que la regla de arriba (que lleva :not). */
+main
+	[data-section][data-section]:is(
+		[data-section="flowy-dark-split"],
+		[data-section="flowy-app-grid"],
+		[data-section="ai-scroll"],
+		[data-section="ai-core"]
+	) {
+	margin-block: 0;
+	padding-block: var(--section-space);
+}
+
+main [data-section][data-section][data-section="ai-scroll"] {
+	padding-block: 0;
+}

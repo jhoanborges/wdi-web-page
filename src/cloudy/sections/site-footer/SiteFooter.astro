@@ -1,0 +1,151 @@
+---
+/**
+ * Site footer: the logo and a short blurb on the left, link columns on the
+ * right, a hairline divider, then the copyright line and the legal links.
+ * Below 810px everything is centred and stacked.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback. SectionMotion.tsx (client:idle) fades the logo block and each
+ * column up 50px as they scroll in (reveal.ts); without
+ * JavaScript or with reduced motion everything shows in place. The bottom row
+ * has no reveal: it sits in the last strip of the page, which never scrolls far
+ * enough into view to trigger one.
+ */
+
+import {
+	type Column,
+	defaultBlurb,
+	defaultColumns,
+	defaultLegal,
+	type Link,
+} from "./content";
+import Logo from "./Logo.astro";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+
+export interface Props {
+	/** Suffix of the logo link's accessible name ("<brand> home"). */
+	homeLabel?: string;
+	/** Brand name next to the logo mark (and the logo link's accessible name). */
+	brand?: string;
+	/** Logo link target. */
+	homeHref?: string;
+	/** Logo image URL; null draws the built-in sun mark and the brand name. */
+	logoSrc?: string | null;
+	/** Short line under the logo; empty hides it. */
+	blurb?: string;
+	/** Link columns (a title and its links). */
+	columns?: Column[];
+	/** Copyright line. */
+	copyright?: string;
+	/** Legal links at the bottom right. */
+	legal?: Link[];
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	homeLabel = "home",
+	brand = "Cloudy",
+	homeHref = "/",
+	logoSrc = null,
+	blurb = defaultBlurb,
+	columns = defaultColumns,
+	copyright = `© Copyright 2025. All rights kept by ${brand} Inc.`,
+	legal = defaultLegal,
+	class: className,
+} = Astro.props;
+
+const link =
+	"text-[1rem] leading-[1.7] text-(--color-ink-muted,#4f4b48) no-underline [transition:color_0.2s] hover:text-(--color-ink,#1c1817) focus-visible:rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe)";
+---
+
+<footer
+	class:list={[
+		"bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817)",
+		className,
+	]}
+	data-section="cloudy-site-footer"
+>
+	<div
+		class="mx-auto w-[min(var(--container-site,81rem),100%_-_2.5rem)] pt-[62px] pb-[41px] min-[810px]:w-[min(var(--container-site,81rem),100%_-_3rem)] min-[810px]:pt-[120px] min-[810px]:pb-[61px]"
+	>
+		<div
+			class="flex flex-col items-center gap-[30px] text-center min-[810px]:flex-row min-[810px]:items-start min-[810px]:justify-between min-[810px]:gap-10 min-[810px]:text-left"
+		>
+			<div
+				class:list={[
+					"flex flex-col items-center min-[810px]:max-w-[350px] min-[810px]:items-start",
+					reveal.rise,
+				]}
+				data-enter
+				data-stagger="footer"
+			>
+				<a
+					class="inline-flex items-center gap-[5px] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.75rem] leading-none font-medium tracking-[-0.06em] text-(--color-ink,#1c1817) no-underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe)"
+					href={homeHref}
+					aria-label={`${brand} ${homeLabel}`}
+				>
+					<Logo brand={brand} src={logoSrc} />
+				</a>
+				{blurb && (
+					<p class="m-0 mt-4 max-w-[350px] text-[0.875rem] leading-[1.8] text-(--color-ink-muted,#4f4b48)">
+						{blurb}
+					</p>
+				)}
+			</div>
+			<div
+				class="flex flex-col items-center gap-[30px] min-[810px]:flex-row min-[810px]:items-start min-[810px]:gap-16 min-[1100px]:w-[720px] min-[1100px]:justify-between"
+			>
+				{columns.map((col) => (
+					<nav
+						class:list={[
+							"flex flex-col items-center min-[810px]:items-start",
+							reveal.rise,
+						]}
+						aria-label={col.title}
+						data-enter
+						data-stagger="footer"
+						data-item="footer-column"
+					>
+						<p class="m-0 text-[1rem] leading-[1.7] font-medium text-(--color-ink,#1c1817)">
+							{col.title}
+						</p>
+						<ul class="m-0 mt-6 grid list-none justify-items-center gap-4 p-0 min-[810px]:mt-8 min-[810px]:justify-items-start min-[810px]:gap-3">
+							{col.links.map((l) => (
+								<li>
+									<a class={link} href={l.href}>
+										{l.label}
+									</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				))}
+			</div>
+		</div>
+		<div
+			class:list={[
+				"mt-[31px] flex flex-col items-center gap-[26px] border-t border-t-(--color-line,#ececec) pt-[46px] text-center min-[810px]:mt-[105px] min-[810px]:flex-row min-[810px]:justify-between min-[810px]:gap-6 min-[810px]:pt-10 min-[810px]:text-left",
+			]}
+		>
+			<p
+				class="m-0 max-w-[300px] text-[0.875rem] leading-[1.8] text-(--color-ink-muted,#4f4b48) min-[810px]:max-w-none"
+			>
+				{copyright}
+			</p>
+			{legal.length > 0 && (
+				<ul class="m-0 flex list-none flex-wrap justify-center gap-x-5 gap-y-2 p-0 min-[810px]:gap-x-10">
+					{legal.map((l) => (
+						<li>
+							<a class={link} href={l.href}>
+								{l.label}
+							</a>
+						</li>
+					))}
+				</ul>
+			)}
+		</div>
+	</div>
+	<SectionMotion client:idle />
+</footer>

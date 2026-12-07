@@ -9,6 +9,7 @@
  * SectionMotion.tsx (a React island) lifts the mockup in with perspective and fades the copy up.
  */
 
+import Emphasis from "../../components/Emphasis.astro";
 import {
 	defaultBooking,
 	defaultForm,
@@ -33,6 +34,8 @@ export interface Props {
 	text?: string;
 	/** Email form; null hides it. */
 	form?: HeroForm | null;
+	/** Dark action button (link) in place of the form, e.g. a WhatsApp chat; null hides it. */
+	cta?: { label: string; href: string } | null;
 	/** Rating line under the form; null hides it. */
 	trust?: Trust | null;
 	/** Photo URL for the mockup's photo card. Without it a neutral slot renders. */
@@ -42,6 +45,13 @@ export interface Props {
 	booking?: BookingCard;
 	/** The confirmation toast in the mockup. */
 	toast?: Toast;
+	/**
+	 * Soft peach, pink and violet wash behind the hero with a slanted lower edge (taken from
+	 * the Cloudy template's hero, with dark-mode twins). Off: the plain page background.
+	 */
+	wash?: boolean;
+	/** Leave room at the top for a header laid over the hero (fixed overlay header). */
+	underHeader?: boolean;
 	/** Extra classes on the root element (layout only). */
 	class?: string;
 }
@@ -52,11 +62,14 @@ const {
 	title = defaultTitle,
 	text = defaultText,
 	form = defaultForm,
+	cta = null,
 	trust = defaultTrust,
 	photo,
 	photoAlt = "",
 	booking = defaultBooking,
 	toast = defaultToast,
+	wash = false,
+	underHeader = false,
 	class: className,
 } = Astro.props;
 
@@ -66,12 +79,36 @@ const starCount = Math.max(0, Math.min(5, trust?.stars ?? 5));
 
 <section
 	class:list={[
-		"relative overflow-hidden bg-(--color-bg,#ffffff) px-[72px] py-[82px] text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) max-[1439px]:px-[30px] max-[1439px]:pt-[52px] max-[991px]:pt-[60px] max-[767px]:px-[45px] max-[767px]:pt-[28px] max-[767px]:pb-[62px]",
+		// The wash band is taller, so the glow and its slanted edge sit below the mockup.
+		wash
+			? "isolate bg-[#fcf3f3] dark:bg-[#1a1418] min-[1200px]:min-h-[1000px] min-[1200px]:pb-[260px]! max-[1199px]:pb-[140px]! max-[767px]:pb-[100px]!"
+			: "bg-(--color-bg,#ffffff)",
+		"relative overflow-hidden px-[72px] py-[82px] text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) max-[1439px]:px-[30px] max-[1439px]:pt-[52px] max-[991px]:pt-[60px] max-[767px]:px-[45px] max-[767px]:pt-[28px] max-[767px]:pb-[62px]",
 		className,
 	]}
 	data-section="flowy-hero-leads"
 	id={id}
 >
+	{wash && (
+		<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+			<div class="absolute inset-0 bg-[radial-gradient(42%_55%_at_48%_8%,#f9ebfd_0%,transparent_70%)] dark:bg-[radial-gradient(42%_55%_at_48%_8%,#2d1f38_0%,transparent_70%)]"></div>
+			<div class="absolute inset-0 bg-[radial-gradient(circle_at_calc(50%+735px)_500px,#fbe7ec_0px,#fbe7ec_480px,#f6aab6_515px,rgb(246_170_182/0)_575px)] max-[1199px]:hidden dark:bg-[radial-gradient(circle_at_calc(50%+735px)_500px,#241820_0px,#241820_480px,#7a3550_515px,rgb(122_53_80/0)_575px)]"></div>
+			<div class="fx-drift absolute top-[300px] left-[calc(50%+80px)] h-[380px] w-[220px] -translate-x-1/2 rotate-[25deg] rounded-full bg-[#f8c7bd] blur-[70px] dark:bg-[#6a3a34] max-[1199px]:hidden"></div>
+			<div class="fx-drift fx-drift-late absolute top-[560px] left-[calc(50%+100px)] h-[440px] w-[250px] -translate-x-1/2 rotate-[34deg] rounded-full bg-[#ec8593] blur-[60px] dark:bg-[#8a3048] max-[1199px]:hidden"></div>
+			<div class="absolute inset-0 bg-[radial-gradient(26%_45%_at_100%_52%,#a3a6ff_0%,#bdb9f8_45%,transparent_100%)] max-[1199px]:hidden dark:bg-[radial-gradient(26%_45%_at_100%_52%,#4a46b8_0%,#332f6e_45%,transparent_100%)]"></div>
+			<div class="absolute inset-0 bg-[linear-gradient(170deg,transparent_38%,#f6d4da_55%,#ea90a4_78%,#e3718f_100%),radial-gradient(45%_22%_at_100%_42%,#d7c3ee_0%,transparent_100%)] min-[1200px]:hidden dark:bg-[linear-gradient(170deg,transparent_38%,#2e1b24_55%,#5e2438_78%,#73283f_100%),radial-gradient(45%_22%_at_100%_42%,#332a52_0%,transparent_100%)]"></div>
+			<svg
+				class="absolute bottom-[-1px] left-0 h-[64px] w-full min-[1200px]:h-[234px]"
+				viewBox="0 0 100 100"
+				preserveAspectRatio="none"
+			>
+				<path d="M0 100 100 0V100Z" fill="var(--color-bg,#ffffff)" />
+			</svg>
+		</div>
+	)}
+	{underHeader && (
+		<div class="h-[88px] max-[1023px]:h-[82px]" aria-hidden="true"></div>
+	)}
 	<svg
 		class="pointer-events-none absolute inset-x-0 top-0 h-[420px] w-full text-(--color-ink,#1e1a1c) opacity-[0.06] [mask-image:linear-gradient(to_bottom,black,transparent)]"
 		viewBox="0 0 1440 420"
@@ -99,7 +136,11 @@ const starCount = Math.max(0, Math.min(5, trust?.stars ?? 5));
 				data-stagger="copy"
 			>
 				{title.map((line, i) =>
-					i === 0 ? line : [<br class="max-[991px]:hidden" />, " ", line],
+					i === 0 ? (
+						<Emphasis text={line} />
+					) : (
+						[<br class="max-[991px]:hidden" />, " ", <Emphasis text={line} />]
+					),
 				)}
 			</Heading>
 			{text && (
@@ -138,12 +179,28 @@ const starCount = Math.max(0, Math.min(5, trust?.stars ?? 5));
 						required
 					/>
 					<button
-						class="h-[58px] w-[150px] shrink-0 cursor-pointer rounded-[8px] border-0 bg-(--color-night,#1e1a1c) px-4 text-[16px] font-medium text-white transition-colors duration-200 hover:bg-(--color-night-2,#2c272a) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#ee5622) max-[767px]:h-[50px] max-[767px]:w-full"
+						class="btn-lime h-[58px] w-[150px] shrink-0 cursor-pointer rounded-[8px] border-0 bg-(--color-night,#1e1a1c) px-4 text-[16px] font-medium text-white transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--color-night,#1e1a1c)_78%,white)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#ee5622) max-[767px]:h-[50px] max-[767px]:w-full"
 						type="submit"
 					>
 						{form.buttonLabel}
 					</button>
 				</form>
+			)}
+			{cta && (
+				<div
+					class:list={["mt-8 flex max-[991px]:justify-center", reveal.rise]}
+					data-enter
+					data-stagger="copy"
+				>
+					<a
+						class="btn-lime inline-flex h-[58px] items-center rounded-[8px] bg-(--color-night,#1e1a1c) px-6 text-[16px] font-medium text-white no-underline transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--color-night,#1e1a1c)_78%,white)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#ee5622) max-[767px]:h-[50px]"
+						href={cta.href}
+						target="_blank"
+						rel="noopener"
+					>
+						{cta.label}
+					</a>
+				</div>
 			)}
 			{trust && (
 				<div class:list={["mt-10", reveal.rise]} data-enter data-stagger="copy">
@@ -174,7 +231,9 @@ const starCount = Math.max(0, Math.min(5, trust?.stars ?? 5));
 								</svg>
 							))}
 						</span>
-						<span class="ml-[2px]">{trust.rating}</span>
+						<span class="ml-[2px] tabular-nums" aria-hidden="true" data-countup>
+							{trust.rating}
+						</span>
 						<span class="text-(--color-ink-muted,#4b4749)">
 							{trust.reviews}
 						</span>
@@ -186,7 +245,7 @@ const starCount = Math.max(0, Math.min(5, trust?.stars ?? 5));
 			class:list={[FRAME, "max-[991px]:order-first", reveal.lift]}
 			data-enter
 		>
-			<div class:list={[STAGE, "text-left"]}>
+			<div class:list={[STAGE, "text-left fx-float"]}>
 				<MockHero
 					photo={photo}
 					photoAlt={photoAlt}

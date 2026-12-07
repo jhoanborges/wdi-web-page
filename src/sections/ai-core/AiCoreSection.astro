@@ -1,0 +1,58 @@
+---
+/**
+ * Núcleo de IA interactivo en su propia sección: texto a la izquierda y, a la derecha, el núcleo
+ * (AiCore.tsx, isla React) que al pasar el cursor se abre en cinco capas con tarjetas.
+ * Textos en `aiCore` de src/content/home.ts.
+ */
+import Emphasis from "../../components/Emphasis.astro";
+import { AiCore, type AiCoreProps } from "./AiCore";
+
+export interface Props {
+	id?: string;
+	eyebrow: string;
+	/** Líneas del título; `*texto*` lleva el énfasis Aurora. */
+	title: string[];
+	text: string;
+	core: AiCoreProps;
+}
+
+const { id, eyebrow, title, text, core } = Astro.props;
+---
+
+<section
+	data-section="ai-core"
+	id={id}
+	class="bg-(--color-sunken,#f7f7f8) px-[72px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1e1a1c) max-[1439px]:px-[30px] max-[767px]:px-5"
+>
+	<div
+		class="mx-auto grid max-w-[1296px] grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center gap-12 max-[1439px]:max-w-[940px] max-[900px]:grid-cols-1"
+	>
+		<div>
+			<p
+				class="m-0 mb-[22px] flex items-center gap-[10px] text-[18px] leading-[28px] font-medium text-(--color-brand,#175967)"
+			>
+				<span class="size-2 rounded-full bg-current" aria-hidden="true"></span>
+				{eyebrow}
+			</p>
+			<h2
+				class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[52px] leading-[1.15] font-medium tracking-[-2px] max-[1439px]:text-[46px] max-[767px]:text-[38px]"
+			>
+				{title.map((line, i) =>
+					i === 0 ? (
+						<Emphasis text={line} />
+					) : (
+						[<br />, <Emphasis text={line} />]
+					),
+				)}
+			</h2>
+			<p
+				class="m-0 mt-6 max-w-[480px] text-[18px] leading-[1.65] text-(--color-ink-muted,#4b4749) max-[767px]:text-[16px]"
+			>
+				{text}
+			</p>
+		</div>
+		<div class="mx-auto w-full max-w-[720px]">
+			<AiCore client:visible {...core} />
+		</div>
+	</div>
+</section>

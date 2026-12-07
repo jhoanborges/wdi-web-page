@@ -3,6 +3,7 @@
  * Dark button with a lime block offset 20px right and 14px down behind it. On hover the
  * block slides in under the button and the arrow leaves to the top right while a second
  * arrow comes in from the bottom left (0.5s ease-out; no motion under reduced motion).
+ * The button itself turns a lighter black on hover, like every dark button on the site.
  */
 export interface Props {
 	label: string;
@@ -16,6 +17,7 @@ const EASE =
 
 <a
 	class="group relative inline-flex rounded-[8px] align-top no-underline"
+	data-fx-magnetic
 	href={href}
 >
 	<span
@@ -26,7 +28,7 @@ const EASE =
 		aria-hidden="true"
 	></span>
 	<span
-		class="relative inline-flex h-14 items-center gap-[11px] rounded-[8px] bg-(--color-night,#1e1a1c) px-4 text-[16px] leading-[24px] font-medium text-white"
+		class="fx-shine relative inline-flex h-14 items-center gap-[11px] rounded-[8px] bg-(--color-night,#1e1a1c) px-4 text-[16px] leading-[24px] font-medium text-white transition-colors duration-200 group-hover:bg-[color-mix(in_srgb,var(--color-night,#1e1a1c)_78%,white)] group-focus-visible:bg-[color-mix(in_srgb,var(--color-night,#1e1a1c)_78%,white)]"
 	>
 		{label}
 		<span class="relative size-[23px] overflow-hidden" aria-hidden="true">

@@ -1,0 +1,86 @@
+/*
+ * Secciones de Cloudy dentro de la home de Flowy (integraciones, tarjetas de herramientas,
+ * contacto y banner CTA). Algunos nombres de token coinciden entre los dos templates con otro
+ * valor (--color-surface, --color-accent, --color-line...), así que cada sección de Cloudy va
+ * dentro de un elemento con la clase `cloudy`, que redefine los tokens de Cloudy solo ahí.
+ * Valores iguales a src/cloudy/styles/theme.css (claro y :root.dark).
+ */
+.cloudy {
+	--color-bg: #ffffff;
+	--color-surface: #f8f8f8;
+	--color-surface-2: #efefef;
+	--color-line: #ececec;
+	--color-ink: #1c1817;
+	--color-ink-muted: #4f4b48;
+	--color-ink-soft: #6f6a66;
+	--color-navy: #100d30;
+	--color-accent: #594ffe;
+	--color-accent-ink: #ffffff;
+	--color-accent-2: #3b48ff;
+	--color-orange: #fb611f;
+	--color-orange-ink: #ffffff;
+	--color-peach: #fbccb8;
+	--color-dark: #1c1817;
+	--color-dark-ink: #ffffff;
+	--color-night: #141414;
+	--color-night-2: #262322;
+	--radius-button: 16px;
+	--radius-card: 16px;
+	--radius-panel: 24px;
+}
+
+:root.dark .cloudy {
+	/* Mismo fondo que la home de Flowy en oscuro, para que las secciones no se noten pegadas. */
+	--color-bg: #141113;
+	--color-surface: #1c1a1e;
+	--color-surface-2: #27242a;
+	--color-line: #322f36;
+	--color-ink: #f2f0f1;
+	--color-ink-muted: #c9c5c7;
+	--color-ink-soft: #a8a3a6;
+	--color-navy: #e4e2f5;
+	--color-accent: #8b84ff;
+	--color-accent-ink: #141215;
+	--color-accent-2: #8c94ff;
+	--color-peach: #7a4632;
+	--color-dark: #f2f0f1;
+	--color-dark-ink: #141215;
+	--color-night: #1c1a1e;
+	--color-night-2: #2a2629;
+}
+
+/*
+ * `.cloudy-unify`: en la home de Flowy, los títulos de sección de Cloudy usan la misma escala
+ * que los de Flowy (56px, peso 500, tracking -2px; 52/46/42px en 1439/991/767px) y el párrafo
+ * que les sigue el mismo tamaño de lectura (18px / 1.8). Este CSS no está en una capa, así
+ * que gana a las utilidades de Tailwind de la sección. El banner CTA conserva su escala.
+ */
+.cloudy-unify [data-section]:not([data-section="cloudy-cta-banner"]) h2 {
+	font-size: 56px;
+	line-height: 1.2;
+	font-weight: 500;
+	letter-spacing: -2px;
+}
+
+.cloudy-unify [data-section]:not([data-section="cloudy-cta-banner"]) h2 + p {
+	font-size: 18px;
+	line-height: 1.8;
+}
+
+@media (max-width: 1439px) {
+	.cloudy-unify [data-section]:not([data-section="cloudy-cta-banner"]) h2 {
+		font-size: 52px;
+	}
+}
+
+@media (max-width: 991px) {
+	.cloudy-unify [data-section]:not([data-section="cloudy-cta-banner"]) h2 {
+		font-size: 46px;
+	}
+}
+
+@media (max-width: 767px) {
+	.cloudy-unify [data-section]:not([data-section="cloudy-cta-banner"]) h2 {
+		font-size: 42px;
+	}
+}

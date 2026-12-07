@@ -1,0 +1,134 @@
+---
+/**
+ * Call-to-action banner: a rounded brand-gradient panel (peach, violet, pale
+ * lavender at 127deg) with faint grid lines, a white three-line headline, a
+ * white button and folded ribbon art bleeding off the right edge (below 810px
+ * the text is centred and the art sits in the bottom-right corner).
+ *
+ * The section has no vertical padding of its own; the page
+ * spaces it from its neighbours.
+ *
+ * Styling is Tailwind utilities only, plus one commented @keyframes (the
+ * ribbon's slow idle float); colours and fonts read the theme tokens with a
+ * fallback. SectionMotion.tsx (client:idle) fades the headline and the button
+ * up 50px in turn, fades the art in, and drifts it with the scroll
+ * (data-parallax); reduced motion removes the reveal, the drift and the float.
+ */
+
+import Emphasis from "../../../components/Emphasis.astro";
+import { defaultCta, defaultTitle, type Link } from "./content";
+import { reveal } from "./reveal";
+import ribbonUrl from "./ribbon.svg?url";
+import SectionMotion from "./SectionMotion";
+
+export interface Props {
+	/** Optional id on the root element, for in-page links. */
+	id?: string;
+	/** Headline, one entry per line on wide screens. */
+	title?: string[];
+	/** Button; null hides it. */
+	cta?: Link | null;
+	/** Image URL that replaces the built-in ribbon art; empty string hides the art. */
+	art?: string;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	id,
+	title = defaultTitle,
+	cta = defaultCta,
+	art,
+	class: className,
+} = Astro.props;
+const artSrc = art === undefined ? ribbonUrl : art;
+---
+
+<section
+	class:list={[
+		"px-5 font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) min-[810px]:px-6",
+		className,
+	]}
+	data-section="cloudy-cta-banner"
+	id={id}
+>
+	<div
+		class="relative isolate mx-auto max-w-(--container-site,81rem) overflow-hidden rounded-(--radius-card,16px) bg-[linear-gradient(127deg,var(--color-peach,#fbccb8)_0%,var(--color-accent,#594ffe)_47%,#ffffff_100%)] px-[15px] dark:bg-[linear-gradient(127deg,#3a2350_0%,#4a43b8_47%,#1c1a1e_100%)] dark:text-(--color-ink,#f2f0f1) pt-[50px] pb-[170px] text-center text-(--color-accent-ink,#ffffff) min-[810px]:min-h-[462px] min-[810px]:py-20 min-[810px]:pr-0 min-[810px]:pl-[92px] min-[810px]:text-left"
+	>
+		<div
+			class="pointer-events-none absolute inset-0 -z-1 bg-[linear-gradient(to_right,rgb(255_255_255/0.14)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.14)_1px,transparent_1px)] [mask-image:linear-gradient(115deg,#000_0%,#000_35%,transparent_70%)] bg-[size:116px_116px] bg-[position:-12px_-12px] min-[810px]:bg-[size:93px_93px]"
+			aria-hidden="true"
+		></div>
+		{artSrc && (
+			<div
+				class:list={[
+					"pointer-events-none absolute -right-[30px] -bottom-[160px] -z-1 w-[240px] min-[810px]:top-0 min-[810px]:-right-[8px] min-[810px]:bottom-auto min-[810px]:w-[413px]",
+					reveal.fade,
+				]}
+				data-enter
+				aria-hidden="true"
+			>
+				<div
+					class="in-data-[motion=on]:translate-y-[calc((var(--scroll-progress,0.5)_-_0.5)*-60px)]"
+					data-parallax
+				>
+					<img
+						class="block h-auto w-full origin-[80%_20%] animate-[cloudy-cta-banner-float_9s_ease-in-out_infinite] motion-reduce:animate-none"
+						src={artSrc}
+						alt=""
+						width="420"
+						height="470"
+						loading="lazy"
+						decoding="async"
+					/>
+				</div>
+			</div>
+		)}
+		<h2
+			class:list={[
+				"relative m-0 mx-auto max-w-[320px] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[1.3] font-medium tracking-[-2px] min-[810px]:mx-0 min-[810px]:max-w-[640px] min-[810px]:text-[3.5rem] min-[810px]:tracking-[-3px]",
+				reveal.rise,
+			]}
+			data-enter
+			data-stagger="cta"
+		>
+			{title.map((line, i) =>
+				i === 0 ? (
+					<span class="min-[810px]:block">
+						<Emphasis text={line} onDark />
+					</span>
+				) : (
+					<span class="min-[810px]:block">
+						{" "}
+						<Emphasis text={line} onDark />
+					</span>
+				),
+			)}
+		</h2>
+		{cta && (
+			<div
+				class:list={["relative mt-8", reveal.rise]}
+				data-enter
+				data-stagger="cta"
+			>
+				<a
+					class="inline-flex min-h-[52px] items-center rounded-(--radius-button,16px) bg-(--color-bg,#ffffff) px-6 text-[0.875rem] leading-[1.7] font-medium text-(--color-ink,#1c1817) no-underline [transition:background-color_0.2s,color_0.2s] hover:bg-(--color-brand,#175967) hover:text-(--color-brand-ink,#ffffff) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-bg,#ffffff)"
+					href={cta.href}
+				>
+					{cta.label}
+				</a>
+			</div>
+		)}
+	</div>
+	<SectionMotion client:idle />
+</section>
+
+<style>
+/* Ribbon idle float (9s loop, named by the animate utility on the art image): a slow 10px bob
+     with a one-degree sway. Reduced motion turns it off with motion-reduce:animate-none. */
+@keyframes cloudy-cta-banner-float {
+	50% {
+		transform: translateY(-10px) rotate(-1deg);
+	}
+}
+</style>

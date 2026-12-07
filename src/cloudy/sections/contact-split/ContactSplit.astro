@@ -1,0 +1,228 @@
+---
+/**
+ * Contact split: on the left a 62px title, a short text and, at the bottom,
+ * "contact information" with phone and email bullets; on the right a grey form
+ * panel (first and last name, email, subject, message, orange submit button).
+ *
+ * Demo mode (no `action`): ContactForm.tsx (a React island, client:idle) checks
+ * the fields in the browser, shows inline errors and a success message, and
+ * sends nothing. Pass `action` (your form endpoint, e.g. a Formspree or Worker
+ * URL) to post the form for real; the island then leaves it alone.
+ *
+ * Tailwind utilities only; colours, fonts and radii read the theme tokens with a
+ * fallback. Form fields keep a muted border and focus ring. SectionMotion.tsx
+ * (client:idle) fades both columns up 50px.
+ */
+import Emphasis from "../../../components/Emphasis.astro";
+import ContactForm from "./ContactForm";
+import {
+	type ContactDetail,
+	defaultDetails,
+	defaultForm,
+	defaultInfoTitle,
+	defaultText,
+	defaultTitle,
+	type FormCopy,
+} from "./content";
+import Field from "./Field.astro";
+import { reveal } from "./reveal";
+import SectionMotion from "./SectionMotion";
+
+export interface Props {
+	id?: string;
+	/** Heading element for the title (h2 inside a page, h1 when the section opens it). */
+	headingLevel?: "h1" | "h2";
+	title?: string;
+	text?: string;
+	infoTitle?: string;
+	details?: ContactDetail[];
+	form?: FormCopy;
+	/** Form endpoint (POST). Omit for demo mode: validation and a success message, no network call. */
+	action?: string;
+	/** Hidden fields sent with the form (e.g. Formspree's `_subject`). */
+	hidden?: { name: string; value: string }[];
+	/** Name of an invisible honeypot field for spam bots (e.g. Formspree's `_gotcha`). */
+	honeypot?: string;
+	class?: string;
+}
+
+const {
+	id,
+	headingLevel = "h2",
+	title = defaultTitle,
+	text = defaultText,
+	infoTitle = defaultInfoTitle,
+	details = defaultDetails,
+	form = defaultForm,
+	action,
+	hidden = [],
+	honeypot,
+	class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const InfoHeading = headingLevel === "h1" ? "h2" : "h3";
+const uid = id ?? "contact";
+---
+
+<section
+	class:list={[
+		"bg-(--color-bg,#ffffff) px-5 pt-10 pb-20 font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817) md:px-[30px] lg:pt-[88px] lg:pb-[130px]",
+		className,
+	]}
+	data-section="cloudy-contact-split"
+	id={id}
+>
+	<div
+		class="mx-auto grid max-w-[1294px] gap-12 lg:grid-cols-[1fr_621px] lg:gap-[58px]"
+	>
+		<div
+			class:list={[
+				"flex flex-col justify-between gap-12 max-lg:text-center",
+				reveal.rise,
+			]}
+			data-enter
+		>
+			<div class="max-w-[510px] max-lg:mx-auto">
+				<Heading
+					class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[40px] leading-[50px] font-semibold tracking-[-2px] lg:text-[62px] lg:leading-[77.5px] lg:tracking-[-3.5px]"
+				>
+					<Emphasis text={title} />
+				</Heading>
+				{text && (
+					<p class="m-0 mt-2.5 text-[16px] leading-[27.2px] text-(--color-ink-muted,#4f4b48)">
+						{text}
+					</p>
+				)}
+			</div>
+			{details.length > 0 && (
+				<div>
+					<InfoHeading class="m-0 text-[24px] leading-[38.4px] font-semibold tracking-[-0.7px] text-(--color-ink,#1c1817)">
+						{infoTitle}
+					</InfoHeading>
+					<ul class="m-0 mx-auto mt-6 grid w-fit list-none gap-px p-0 text-left lg:mx-0">
+						{details.map((d) => (
+							<li class="flex items-start gap-5 text-[16px] leading-[27.2px] text-(--color-ink-muted,#4f4b48)">
+								<span
+									class="mt-[9px] size-2.5 flex-none rounded-full bg-(--color-ink,#1c1817)"
+									aria-hidden="true"
+								/>
+								<span>
+									<strong class="font-bold text-(--color-ink,#1c1817)">
+										{d.label}
+									</strong>{" "}
+									{d.href ? (
+										<a
+											class="text-inherit no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#594ffe)"
+											href={d.href}
+										>
+											{d.value}
+										</a>
+									) : (
+										d.value
+									)}
+								</span>
+							</li>
+						))}
+					</ul>
+				</div>
+			)}
+		</div>
+		<form
+			class:list={[
+				"grid gap-4 rounded-(--radius-card,16px) bg-(--color-surface,#f8f8f8) px-5 pt-6 pb-8 md:px-10 md:pt-[31px] md:pb-[58px]",
+				reveal.rise,
+			]}
+			method="post"
+			action={action}
+			data-demo=""
+			data-enter
+		>
+			{hidden.map((h) => <input type="hidden" name={h.name} value={h.value} />)}
+			{honeypot && (
+				<input
+					class="hidden"
+					type="text"
+					name={honeypot}
+					tabindex="-1"
+					autocomplete="off"
+					aria-hidden="true"
+				/>
+			)}
+			<div class="grid gap-4 sm:grid-cols-2 sm:gap-[23px]" data-item="feature">
+				<Field
+					uid={uid}
+					name="firstName"
+					label={form.firstName.label}
+					placeholder={form.firstName.placeholder}
+					error={form.firstName.error}
+					autocomplete="given-name"
+					required
+				/>
+				<Field
+					uid={uid}
+					name="lastName"
+					label={form.lastName.label}
+					placeholder={form.lastName.placeholder}
+					error={form.lastName.error}
+					autocomplete="family-name"
+					required
+				/>
+			</div>
+			<div data-item="feature">
+				<Field
+					uid={uid}
+					name="email"
+					type="email"
+					label={form.email.label}
+					placeholder={form.email.placeholder}
+					error={form.email.error}
+					invalid={form.email.invalid}
+					autocomplete="email"
+					required
+				/>
+			</div>
+			<div data-item="feature">
+				<Field
+					uid={uid}
+					name="subject"
+					label={form.subject.label}
+					placeholder={form.subject.placeholder}
+				/>
+			</div>
+			<div data-item="feature">
+				<Field
+					uid={uid}
+					name="message"
+					type="textarea"
+					label={form.message.label}
+					placeholder={form.message.placeholder}
+					error={form.message.error}
+					required
+				/>
+			</div>
+			<div>
+				<button
+					type="submit"
+					class="inline-flex h-[55px] cursor-pointer items-center rounded-[10px] border-0 bg-(--color-secondary,#e8e7e9) px-6 text-[16px] leading-[27.2px] font-medium text-(--color-ink,#1c1817) transition-[background-color,color] duration-200 hover:bg-(--color-brand,#175967) hover:text-(--color-brand-ink,#ffffff) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-ink,#1c1817)"
+				>
+					{form.submit}
+				</button>
+			</div>
+			<p
+				class="m-0 rounded-[10px] bg-(--color-bg,#ffffff) px-[18px] py-3 text-[16px] leading-[27.2px] font-medium text-(--color-ink,#1c1817) focus:outline-none"
+				role="status"
+				tabindex="-1"
+				data-success
+				data-sending={form.sending}
+				data-failed={form.failed}
+				data-done={form.success}
+				hidden
+			>
+				{form.success}
+			</p>
+		</form>
+	</div>
+	<ContactForm client:idle />
+	<SectionMotion client:idle />
+</section>

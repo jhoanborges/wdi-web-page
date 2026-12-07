@@ -1,0 +1,85 @@
+---
+/**
+ * Visión, misión y fortalezas en pestañas que se turnan solas: etiqueta y título arriba; abajo,
+ * las pestañas a la izquierda y el render de la activa a la derecha (ValueTabs.tsx, isla React).
+ * Cada 6 s pasa a la siguiente con un fundido, con riel de avance.
+ * Textos en `testimonials` de src/content/home.ts.
+ */
+import Emphasis from "../../components/Emphasis.astro";
+import { type ValueTab, ValueTabs } from "./ValueTabs";
+
+export interface Props {
+	id?: string;
+	eyebrow: string;
+	/** Líneas del título; `*texto*` lleva el énfasis Aurora. */
+	title: string[];
+	items: ValueTab[];
+	interval?: number;
+	listLabel: string;
+}
+
+const { id, eyebrow, title, ...tabs } = Astro.props;
+---
+
+<section
+	data-section="value-tabs"
+	id={id}
+	class="bg-(--color-bg,#ffffff) px-[72px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1e1a1c) max-[1439px]:px-[30px] max-[767px]:px-5"
+>
+	<div class="mx-auto max-w-[1296px] max-[1439px]:max-w-[940px]">
+		<p
+			class="m-0 mb-[22px] flex items-center gap-[10px] text-[18px] leading-[28px] font-medium text-(--color-brand,#175967)"
+		>
+			<span class="size-2 rounded-full bg-current" aria-hidden="true"></span>
+			{eyebrow}
+		</p>
+		<h2
+			class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[56px] leading-[1.2] font-medium tracking-[-2px] max-[1439px]:text-[52px] max-[991px]:text-[46px] max-[767px]:text-[38px]"
+		>
+			{title.map((line, i) =>
+				i === 0 ? (
+					<Emphasis text={line} />
+				) : (
+					[<br class="max-[767px]:hidden" />, " ", <Emphasis text={line} />]
+				),
+			)}
+		</h2>
+		<div class="mt-14 max-[767px]:mt-10">
+			<ValueTabs client:visible {...tabs} />
+		</div>
+	</div>
+</section>
+
+<style is:global>
+/* Riel de la pestaña activa: se llena de arriba abajo durante el tiempo de la pestaña. */
+.vt-rail {
+	animation-name: vt-rail;
+	animation-timing-function: linear;
+	animation-fill-mode: forwards;
+}
+
+@keyframes vt-rail {
+	from {
+		transform: scaleY(0);
+	}
+
+	to {
+		transform: scaleY(1);
+	}
+}
+
+/* Cuadrícula tenue de fondo del render, desvanecida hacia abajo. */
+.vt-grid {
+	background-image:
+		linear-gradient(to right, rgb(20 20 20 / 0.03) 1px, transparent 1px),
+		linear-gradient(to bottom, rgb(20 20 20 / 0.03) 1px, transparent 1px);
+	background-size: 40px 40px;
+	mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+:root.dark .vt-grid {
+	background-image:
+		linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+		linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+}
+</style>

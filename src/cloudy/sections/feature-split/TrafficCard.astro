@@ -1,0 +1,110 @@
+---
+/**
+ * "Traffic report" card: a line chart of three series (orange, violet, ink)
+ * over a light grid, with tick labels, month labels and a legend. 344 × 337px,
+ * white, no shadow. Drawn in SVG; the points are fixed sample data.
+ */
+import type { MockupText } from "./content";
+
+export interface Props {
+	text: MockupText["traffic"];
+}
+
+const { text } = Astro.props;
+
+/** Plot box 252 × 134; 8 points per series, 36px apart. */
+const W = 252;
+const H = 134;
+const series = [
+	{
+		color: "var(--color-orange,#fb611f)",
+		dot: "bg-(--color-orange,#fb611f)",
+		ys: [50, 33, 51, 70, 90, 70, 51, 51],
+	},
+	{
+		color: "var(--color-accent,#594ffe)",
+		dot: "bg-(--color-accent,#594ffe)",
+		ys: [89, 71, 100, 15, 51, 33, 88, 82],
+	},
+	{
+		color: "var(--color-ink,#1c1817)",
+		dot: "bg-(--color-ink,#1c1817)",
+		ys: [70, 112, 71, 123, 113, 89, 70, 70],
+	},
+];
+const xs = [2, 38, 75, 111, 147, 184, 220, 249];
+const rows = [0, 1, 2, 3, 4, 5].map((i) => (H * i) / 5);
+const cols = [0, 1, 2, 3, 4, 5, 6].map((i) => (W * i) / 6);
+---
+
+<div
+	class="size-full rounded-[12px] bg-(--color-bg,#ffffff) px-[30px] pt-[25px] text-(--color-ink,#1c1817)"
+>
+	<p class="m-0 text-[16px] leading-[24px] font-semibold">{text.title}</p>
+	<div class="relative mt-[61px] ml-[30px] h-[134px] w-[252px]">
+		<ul
+			class="absolute top-[-6px] left-[-34px] m-0 flex h-[146px] w-[26px] list-none flex-col justify-between p-0 text-right text-[9px] leading-[12px] text-(--color-ink-soft,#6f6a66)"
+		>
+			{text.ticks.map((t) => <li>{t}</li>)}
+		</ul>
+		<svg
+			class="absolute inset-0 overflow-visible"
+			width={W}
+			height={H}
+			viewBox={`0 0 ${W} ${H}`}
+			aria-hidden="true"
+		>
+			{rows.map((y) => (
+				<line
+					x1="0"
+					x2={W}
+					y1={y}
+					y2={y}
+					stroke="var(--color-line,#ececec)"
+					stroke-width="1"
+				/>
+			))}
+			{cols.map((x) => (
+				<line
+					x1={x}
+					x2={x}
+					y1="0"
+					y2={H}
+					stroke="var(--color-line,#ececec)"
+					stroke-width="1"
+				/>
+			))}
+			{series.map((s) => (
+				<g>
+					<polyline
+						points={s.ys.map((y, i) => `${xs[i]},${y}`).join(" ")}
+						fill="none"
+						stroke={s.color}
+						stroke-width="2.5"
+						stroke-linejoin="round"
+					/>
+					{s.ys.map((y, i) => (
+						<circle cx={xs[i]} cy={y} r="3.6" fill={s.color} />
+					))}
+				</g>
+			))}
+		</svg>
+		<ul
+			class="absolute top-[148px] left-0 m-0 flex w-[252px] list-none justify-around p-0 text-[9px] leading-[12px] text-(--color-ink-soft,#6f6a66)"
+		>
+			{text.months.map((m) => <li>{m}</li>)}
+		</ul>
+	</div>
+	<ul
+		class="mx-0 mt-[44px] mb-0 flex list-none justify-center gap-[18px] p-0 text-[13px] leading-[18px]"
+	>
+		{text.series.map((label, i) => (
+			<li class="flex items-center gap-[7px]">
+				<span
+					class:list={["block size-[8px] rounded-[50%]", series[i % 3].dot]}
+				/>
+				{label}
+			</li>
+		))}
+	</ul>
+</div>

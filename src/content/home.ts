@@ -1,274 +1,420 @@
 /**
- * Home page (v1) content: one object per section, in page order. Edit the copy and
- * photos here; src/pages/index.astro only places the sections.
+ * Textos de la home, un objeto por sección y en el orden de la página. Los textos salen de
+ * docs/contenido-landing.md (landing v1 de WDI). src/pages/index.astro solo coloca las secciones.
+ * Nombre, contacto y endpoint del formulario vienen de src/data/site.ts (astro:env).
  */
 import type { ComponentProps } from "astro/types";
 import { photos, photoUrl } from "../data/photos";
-import { contact as contactInfo } from "../data/site";
+import { contact as contactInfo, cta, site } from "../data/site";
+import type AiCoreSection from "../sections/ai-core/AiCoreSection.astro";
+import type AiScroll from "../sections/ai-scroll/AiScroll.astro";
 import type AppGrid from "../sections/app-grid/AppGrid.astro";
 import type ContactPanel from "../sections/contact-panel/ContactPanel.astro";
-import type CtaTry from "../sections/cta-try/CtaTry.astro";
 import type DarkSplit from "../sections/dark-split/DarkSplit.astro";
 import type FeatureSplit from "../sections/feature-split/FeatureSplit.astro";
 import type HeroLeads from "../sections/hero-leads/HeroLeads.astro";
 import type LogoMarquee from "../sections/logo-marquee/LogoMarquee.astro";
 import type RemoteSplit from "../sections/remote-split/RemoteSplit.astro";
-import type TestimonialCards from "../sections/testimonial-cards/TestimonialCards.astro";
+import type ValueTabs from "../sections/value-tabs/ValueTabs.astro";
 
 const avatar = (key: Parameters<typeof photoUrl>[0], size: number) =>
 	photoUrl(key, size, size);
 
 export const hero = {
-	title: ["Capture more", "leads every day,", "with Flowy."],
-	text: "Skip the cold outreach and fill your calendar with qualified leads on one simple platform.",
-	form: {
-		label: "Work email",
-		placeholder: "Your work email address",
-		buttonLabel: "Start Free Trial",
-		action: "/pricing",
-		method: "get",
-	},
-	trust: {
-		title: "Used by 6,287 teams",
-		rating: "4.1/5",
-		reviews: "(14k ratings)",
-		stars: 5,
-	},
+	wash: true,
+	underHeader: true,
+	title: ["Crecer a través", "de la *innovación*,", `con ${site.name}.`],
+	text: `${site.fullName} significa exactamente eso. Acompañamos a empresas y emprendedores a transformar su modelo de negocio, sus procesos y su tecnología para mejorar su rentabilidad.`,
+	form: null,
+	cta,
+	trust: null,
 	photo: photoUrl("hLaptop", 335, 409),
 	photoAlt: photos.hLaptop.alt,
 	booking: {
-		title: "Call Scheduled",
+		title: "Diagnóstico agendado",
 		person: {
-			name: "Owen Mercer",
-			role: "Founder, Brightloop",
+			name: "Óscar Mercado",
+			role: "Director general",
 			photo: avatar("hAvatarGlasses", 50),
 		},
 		descriptionLabel: "Agenda",
-		timeLabel: "Time",
+		timeLabel: "Hora",
 	},
-	toast: { text: "Demo booked by", name: "Daniel K." },
+	toast: { text: "Diagnóstico solicitado por", name: "Daniel K." },
 } satisfies ComponentProps<typeof HeroLeads>;
 
+/** Cinta con las fortalezas de WDI (no son logos de clientes). */
 export const logos = {
 	logos: [
-		{ name: "Starlo", style: "spark" },
-		{ name: "glimmo", style: "tm" },
-		{ name: "brisk", style: "chevron" },
-		{ name: "Cube|Works", style: "boxed" },
-		{ name: "Tessel", style: "pinwheel" },
+		{ name: "Administración de proyectos", style: "spark" },
+		{ name: "Innovación tecnológica", style: "chevron" },
+		{ name: "Tecnologías de información", style: "pinwheel" },
+		{ name: "Principios y valores", style: "spark" },
+		{ name: "Vinculación académica", style: "chevron" },
+		{ name: "Alianzas legales y fiscales", style: "pinwheel" },
 	],
 } satisfies ComponentProps<typeof LogoMarquee>;
 
 export const splitBooking = {
+	id: "proceso",
 	mockup: "booking",
 	layout: "left-wide",
 	padTop: true,
-	eyebrow: "Schedule in Seconds",
+	eyebrow: "Cómo trabajamos",
 	eyebrowIcon: "chat",
-	title: ["Reach new leads", "without any friction."],
-	text: "Flowy shares your live availability, confirms every slot on the spot and drops new meetings into your team's calendar.",
+	title: ["De un diagnóstico", "a un *proyecto en marcha*."],
+	text: "Revisamos tu operación, medimos el impacto financiero de cada oportunidad, preparamos el contrato con un esquema de inversión accesible y arrancamos el proyecto con tu equipo.",
 	booking: {
-		refLabel: "Call Ref",
-		dateLabel: "Time Slot",
-		statusTitle: "Call Status",
-		statusText: "Confirmed",
-		person: { name: "Marcus Hale", photo: avatar("hAvatarNavy", 49) },
+		refLabel: "Folio",
+		dateLabel: "Kick off",
+		statusTitle: "Estado del proyecto",
+		statusText: "En marcha",
+		person: { name: "Marco Hernández", photo: avatar("hAvatarNavy", 49) },
 	},
 } satisfies ComponentProps<typeof FeatureSplit>;
 
 export const splitPayment = {
 	mockup: "payment",
 	layout: "right",
-	eyebrow: "Instant Checkout",
+	eyebrow: "Análisis de impacto",
 	eyebrowIcon: "card",
-	title: ["Collect payments right", "after every call."],
-	text: "Send a secure payment link before the call ends and watch the money land in your account the very same day.",
+	title: ["Proyectos que se pagan", "solos: *ROI de 3 a 1*."],
+	text: "Medimos el beneficio financiero de cada proyecto y lo priorizamos antes de empezar, para que cada peso invertido regrese multiplicado.",
 	payment: {
-		title: "Payment",
-		date: "Today",
-		person: { name: "Ethan Brooks", photo: avatar("hAvatarBeard", 50) },
-		amountLabel: "Total",
-		amount: "$450 USD",
-		verifiedLabel: "Approved",
-		idLabel: "Reference",
-		noteLabel: "Note:",
-		note: "The client added this message when paying the invoice online.",
+		title: "Evaluación",
+		date: "Hoy",
+		person: { name: "Ernesto Bravo", photo: avatar("hAvatarBeard", 50) },
+		amountLabel: "Retorno esperado",
+		amount: "3 a 1",
+		verifiedLabel: "Aprobado",
+		idLabel: "Proyecto",
+		noteLabel: "Nota:",
+		note: "Proyecto priorizado por su beneficio financiero en el análisis de impacto.",
 	},
 } satisfies ComponentProps<typeof FeatureSplit>;
 
 export const splitLeads = {
+	id: "senales",
 	mockup: "leads",
 	layout: "left",
 	eyebrow: "",
-	title: ["Find the leads that turn", "into customers fast."],
-	text: "Flowy scores every new contact and surfaces the ones most likely to buy, so your team calls them first.",
-	cta: { label: "Start Free Trial", href: "/pricing" },
+	title: ["Señales de que es momento", "de un *proyecto*."],
+	text: "Quieres optimizar recursos, tu modelo de negocio necesita transformarse, tu empresa aún no inicia su transformación digital o tus procesos piden mejora o reingeniería.",
+	cta,
 	features: [
 		{
 			icon: "copy",
-			title: "Quick to Set Up",
-			text: "Import your contacts and start booking in a few minutes.",
+			title: "Costos y procesos",
+			text: "Reducimos o reestructuramos costos y rediseñamos tus procesos.",
 		},
 		{
 			icon: "card",
-			title: "Safe Payments",
-			text: "Every charge is encrypted and checked before it clears.",
+			title: "KPI’s y capital humano",
+			text: "Tus mandos medios manejan KPI’s claros y tu equipo se gestiona mejor.",
 		},
 	],
 	leads: {
-		title: "New Leads",
-		total: "29,517 total",
+		title: "Proyectos priorizados",
+		total: "9 áreas",
 		people: [
-			{ name: "Ethan Brooks", photo: avatar("hAvatarBeard", 47), done: true },
-			{ name: "Liam Carter", photo: avatar("hAvatarWhiteTee", 47), done: true },
-			{ name: "Noah Bennett", photo: avatar("hAvatarJacket", 47), done: true },
-			{ name: "Lucas Reid", photo: avatar("hAvatarCrew", 47), done: false },
-			{
-				name: "Owen Foster",
-				photo: avatar("hAvatarDarkHair", 47),
-				done: false,
-			},
+			{ name: "Diagnóstico", photo: avatar("hAvatarBeard", 47), done: true },
+			{ name: "Análisis", photo: avatar("hAvatarWhiteTee", 47), done: true },
+			{ name: "Documentación", photo: avatar("hAvatarJacket", 47), done: true },
+			{ name: "Contrato", photo: avatar("hAvatarCrew", 47), done: false },
+			{ name: "Kick off", photo: avatar("hAvatarDarkHair", 47), done: false },
 		],
 	},
 } satisfies ComponentProps<typeof FeatureSplit>;
 
+/** Quiénes somos: visión, misión y fortalezas en las tarjetas del template de testimonios. */
 export const testimonials = {
-	id: "reviews",
-	title: ["Hear it from our customers.", "Over 1400+ teams rely on us."],
+	id: "nosotros",
+	eyebrow: "Quiénes somos",
+	title: ["Una plataforma de innovación", "con *valores*."],
+	interval: 6000,
+	listLabel: "Visión, misión y fortalezas",
 	items: [
 		{
-			quote:
-				'"Flowy runs our whole pipeline now. Our reps booked demos from day one and nobody needed a single training call."',
-			name: "Daniel Price",
-			role: "Founder & CEO",
-			company: { name: "Kettlebyte", glyph: "smile" },
-			photo: avatar("hQuoteOutdoor", 42),
+			label: "Visión",
+			kicker: "Hacia dónde vamos",
+			icon: "telescope",
+			title: "Ser la mejor plataforma de innovación y negocios de México.",
+			text: "Crear empresas, productos y servicios que generen riqueza para los inversionistas y para el país, con principios y valores como piedra angular.",
+			points: [
+				"Innovación y desarrollo de negocios",
+				"Principios y valores",
+				"Riqueza para el país",
+			],
 		},
 		{
-			quote:
-				'"I never thought lead routing could feel this personal. I had doubts at first, but one week with Flowy changed my mind."',
-			name: "Marcus Webb",
-			role: "Lead Product Manager",
-			company: { name: "Orbiton", glyph: "flower" },
-			photo: avatar("hQuoteCurly", 42),
+			label: "Misión",
+			kicker: "Qué hacemos",
+			icon: "handshake",
+			title: "Llevamos proyectos de gran escala a ser rentables.",
+			text: "Colaboramos con empresarios y emprendedores con experiencia, habilidades y visión de negocios y social, para crear empresas, servicios o productos rentables, o asociaciones sin fines de lucro.",
+			points: [
+				"Empresarios y emprendedores",
+				"Proyectos rentables",
+				"Visión social",
+			],
 		},
 		{
-			quote:
-				'"Our demo calendar filled up in a month. Prospects book themselves, pay upfront and get follow-ups right on time."',
-			name: "Ryan Cole",
-			role: "Head of Growth",
-			company: { name: "Kettlebyte", glyph: "smile" },
-			photo: avatar("hQuoteOffice", 42),
+			label: "Fortalezas",
+			kicker: "Con qué contamos",
+			icon: "layers",
+			title: "Un equipo y una red de aliados para cada etapa.",
+			text: "De la idea al mercado: gestión, tecnología, investigación y alianzas para que tu proyecto avance sin frenos.",
+			points: [
+				"Administración de proyectos",
+				"Innovación y desarrollo tecnológico",
+				"Tecnologías de información",
+				"Investigadores y académicos",
+				"Alianzas legales, fiscales, de PI y calidad",
+			],
 		},
 	],
-} satisfies ComponentProps<typeof TestimonialCards>;
+} satisfies ComponentProps<typeof ValueTabs>;
 
 export const darkSplit = {
-	title: ["Start fast &", "easy with Flowy."],
-	text: "Link your calendar, inbox and payment tools in minutes and let Flowy take care of the busywork.",
-	cta: { label: "Start Free Trial", href: "/pricing" },
-	photo: photoUrl("hPhone", 276, 349),
-	photoAlt: photos.hPhone.alt,
-	photo2: photoUrl("hSmileOutdoor", 244, 319),
-	photo2Alt: photos.hSmileOutdoor.alt,
+	title: ["Innovación con", "*principios y valores*."],
+	text: "Aportamos experiencia, habilidades y visión de negocios para crear empresas, servicios y productos rentables.",
+	cta,
+	photo: photoUrl("hWorkshop", 276, 349),
+	photoAlt: photos.hWorkshop.alt,
+	photo2: photoUrl("hTeamMeeting", 244, 319),
+	photo2Alt: photos.hTeamMeeting.alt,
 } satisfies ComponentProps<typeof DarkSplit>;
 
 export const remoteSplit = {
-	eyebrow: "Work From Anywhere",
-	title: ["Hybrid teams stay in", "sync with smarter tools."],
+	id: "valores",
+	eyebrow: "Lo que fomentamos",
+	title: ["Valores en", "*cada proyecto*."],
 	items: [
-		"Run unlimited projects. Keep every task on track.",
-		"Store every file safely. Share it from the cloud.",
+		"Respeto en las relaciones de trabajo y de negocios.",
+		"Valorar a todas las personas, sin importar su nivel social o académico.",
+		"Trabajo en equipo.",
+		"Actitud de vencedor ante cualquier situación.",
 	],
 	progress: {
-		title: "Progress",
+		title: "Avance",
 		progress: 46,
-		startLabel: "Kickoff",
-		endLabel: "Launch",
+		startLabel: "Diagnóstico",
+		endLabel: "Kick off",
 	},
 	profile: {
-		name: "Henry Walsh",
-		role: "Project Lead",
+		name: "Enrique Valdés",
+		role: "Líder de proyecto",
 		photo: avatar("hAvatarSuit", 34),
-		rows: ["Client ID", "Last Seen", "Assigned Task"],
+		rows: ["Empresa", "Última revisión", "Fase actual"],
 	},
 } satisfies ComponentProps<typeof RemoteSplit>;
 
 export const apps = {
-	id: "integrations",
-	title: "Works with all the apps you use",
-	text: "Connect Flowy to the chat, music, video, email, design and store tools your team already relies on to keep every deal moving.",
+	/* Fondo blanco: así se intercala con la banda gris de la sección de IA que le sigue. */
+	id: "servicios",
+	title: "Nueve áreas para mejorar *tu empresa*",
+	text: "Creamos proyectos para innovar tu modelo de negocio, llevar tus procesos a la transformación digital y gestionar iniciativas que mejoren tu rentabilidad.",
 	items: [
 		{
 			glyph: "tiles",
-			name: "Chatter",
-			text: "Post new leads and booked calls straight into team channels.",
+			name: "Administración",
+			text: "Estrategia fiscal, impuestos y presupuestos.",
 		},
 		{
-			glyph: "equalizer",
-			name: "Tunely",
-			text: "Play focus playlists for the sales floor while calls roll in.",
+			glyph: "ring",
+			name: "Recursos Humanos",
+			text: "Reclutamiento de mandos medios, outsourcing de nómina y rotación.",
 		},
 		{
 			glyph: "lens",
-			name: "Vidra",
-			text: "Turn every booked slot into a video room link sent for you.",
+			name: "Tecnologías de Información",
+			text: "ERP, ECM y CRM; sitio web, Adwords y e-commerce; BPMS, dashboards y BI; inteligencia artificial y apps web/móvil.",
 		},
 		{
-			glyph: "envelope",
-			name: "Mailo",
-			text: "Sync contacts to email lists and trigger follow-up campaigns.",
+			glyph: "diamond",
+			name: "Sistemas de Calidad",
+			text: "ISO, certificaciones y capacitación.",
 		},
 		{
 			glyph: "shapes",
-			name: "Shapeboard",
-			text: "Share mockups and proposals with prospects from your deals.",
+			name: "Desarrollo de Productos",
+			text: "Registro de marcas, patentes, asesoría en propiedad intelectual y manuales de identidad.",
 		},
 		{
-			glyph: "bag",
-			name: "Cartly",
-			text: "Capture store buyers as leads and see what they order next.",
+			glyph: "spark",
+			name: "Modelos de Negocio",
+			text: "Innovación y aceleramiento, diagnósticos y planes estratégicos, transformación digital y gobierno corporativo.",
+		},
+		{
+			glyph: "arrow",
+			name: "Proyectos",
+			text: "Administración y evaluación de proyectos de inversión, mejora de ROI 3 a 1 y proyectos de TI.",
+		},
+		{
+			glyph: "leaf",
+			name: "Fondos de Gobierno",
+			text: "Solicitudes de proyectos, acompañamiento, vinculación con universidades y gestión.",
+		},
+		{
+			glyph: "pulse",
+			name: "Capacitación",
+			text: "Liderazgo y trabajo en equipo, juntas efectivas, Excel para mandos medios y dashboards.",
 		},
 	],
 } satisfies ComponentProps<typeof AppGrid>;
 
-export const ctaTry = {
-	title: "Try Flowy free",
-	text: "Set up your workspace in minutes, invite your team and start booking calls, taking payments and closing deals from day one.",
-	cta: { label: "Start Free Trial", href: "/pricing" },
-	note: "No card needed to start",
-	photos: [
-		{ src: photoUrl("hTryLaugh", 95, 111), alt: photos.hTryLaugh.alt },
-		{ src: photoUrl("hTryGlasses", 137, 81), alt: photos.hTryGlasses.alt },
-		{ src: avatar("hTryBald", 106), alt: photos.hTryBald.alt },
-		{ src: photoUrl("hTryBlueShirt", 137, 80), alt: photos.hTryBlueShirt.alt },
-	],
-} satisfies ComponentProps<typeof CtaTry>;
-
-/** Contact block at the foot of the landing page (the header and footer link to /#contact). */
-export const contact = {
-	id: "contact",
-	title: ["Talk to Our Team"],
-	text: "Questions about plans, setup or a feature you would like to see? Send us a note below or call one of our offices, and a member of our team will get back to you.",
-	info: [
-		...contactInfo.offices.map((o) => ({
-			label: o.label,
-			lines: o.lines.map((text) => ({ text })),
-		})),
+/**
+ * Servicios de IA (id="ia"): mano robótica que se mueve con el scroll y cinco capítulos.
+ * Los cuadros salen del video de public/images/originals/ai-hand/.
+ */
+export const aiScroll = {
+	id: "ia",
+	frames: { count: 97, src: "/images/ai-hand/frame-{n}.webp", pad: 3 },
+	progressLabel:
+		"Servicios de inteligencia artificial: n8n, Claude Code y agentes de IA.",
+	chapters: [
 		{
-			label: "Call Us",
-			lines: contactInfo.phones.map((p) => ({ text: p.display, href: p.href })),
+			label: "Inteligencia artificial",
+			eyebrow: "Inteligencia artificial",
+			title: ["IA que *trabaja*", "para tu empresa."],
+			text: "Somos el equipo de IA aplicada que tu negocio necesita: automatizamos procesos, aceleramos el desarrollo de software y ponemos agentes inteligentes a trabajar con tus datos.",
+			tags: ["n8n", "Claude Code", "Agentes de IA", "MCP", "RAG"],
+		},
+		{
+			label: "Automatización n8n",
+			eyebrow: "Automatización",
+			title: ["Flujos con *n8n*", "que no duermen."],
+			text: "Conectamos tu CRM, ERP, correo, hojas de cálculo y WhatsApp en flujos que corren día y noche. Menos captura manual, cero tareas repetitivas.",
+			points: [
+				"Integraciones entre tus sistemas",
+				"Alertas y reportes automáticos",
+				"IA en cada paso del flujo",
+			],
+		},
+		{
+			label: "Claude Code",
+			eyebrow: "Desarrollo con IA",
+			title: ["Software a la velocidad", "de *Claude Code*."],
+			text: "Desarrollamos con agentes de Claude Code que escriben, prueban y documentan código bajo la revisión de nuestros ingenieros. Más rápido, sin sacrificar calidad.",
+			points: [
+				"Apps, portales y sistemas a la medida",
+				"Integraciones y APIs",
+				"Código revisado por expertos",
+			],
+		},
+		{
+			label: "Agentes de IA",
+			eyebrow: "Agentes de IA",
+			title: ["Agentes que *atienden*,", "venden y resuelven."],
+			text: "Asistentes en WhatsApp y en tu web que responden con la información de tu empresa, califican prospectos y agendan citas, conectados a tus sistemas.",
+			points: [
+				"Atención en WhatsApp y web",
+				"Respuestas con tus propios datos",
+				"Conectados a tu CRM vía MCP",
+			],
+		},
+		{
+			label: "Diagnóstico",
+			eyebrow: "Empieza hoy",
+			title: ["Los mejores en IA", "para hacerte *crecer*."],
+			text: "Te decimos qué conviene automatizar primero y cómo medir el ahorro. Escríbenos y agenda tu diagnóstico.",
+			cta,
+		},
+	],
+} satisfies ComponentProps<typeof AiScroll>;
+
+/**
+ * Núcleo de IA interactivo (sección propia, después de la mano): al pasar el cursor se abre en
+ * cinco capas con tarjetas (AiCore.tsx).
+ */
+export const aiCore = {
+	eyebrow: "Cómo funciona",
+	title: ["Así trabaja la *IA*", "dentro de tu empresa."],
+	text: "Conectamos tus fuentes, le damos el contexto de tu negocio y la ponemos a automatizar procesos y entregar resultados medibles.",
+	core: {
+		hint: "Pasa el cursor para ver cómo funciona",
+		hintTouch: "Toca para ver cómo funciona",
+		mainTag: "Capa principal",
+		coreLabel: "Mostrar cómo funciona la IA por dentro",
+		listLabel: "Cómo funciona la IA en tu empresa",
+		worksWith: "Funciona con",
+		stages: [
+			{
+				title: "Fuentes conectadas",
+				items: ["Apps", "Documentos", "Datos del negocio"],
+				apps: ["WhatsApp", "HubSpot", "Salesforce"],
+				icon: "sources",
+				side: "right",
+			},
+			{
+				title: "Contexto del negocio",
+				items: ["Conocimiento", "Memoria", "Procesos"],
+				apps: ["Google Drive", "Notion", "Google Sheets"],
+				icon: "context",
+				side: "left",
+			},
+			{
+				title: "Inteligencia artificial",
+				items: ["Razonamiento", "Análisis", "Decisiones"],
+				apps: ["Claude", "OpenAI", "Gemini"],
+				side: "right",
+				main: true,
+			},
+			{
+				title: "Automatización",
+				items: ["Disparadores", "Acciones", "Flujos"],
+				apps: ["n8n", "Slack", "GitHub"],
+				icon: "automation",
+				side: "left",
+			},
+			{
+				title: "Resultados",
+				items: ["Reportes", "Indicadores", "Ahorro"],
+				apps: ["Google Sheets", "Notion", "Google Analytics"],
+				icon: "outcomes",
+				side: "right",
+			},
+		],
+	},
+} satisfies ComponentProps<typeof AiCoreSection>;
+
+/** Contacto al pie de la home (el header y el footer enlazan a /#contacto). */
+export const contact = {
+	id: "contacto",
+	eyebrow: "Contacto",
+	title: ["Solicita tu *diagnóstico*"],
+	text: "Cuéntanos qué quieres mejorar en tu empresa. Te respondemos pronto para agendar un diagnóstico inicial.",
+	info: [
+		{ label: "Contacto", lines: [{ text: contactInfo.name }] },
+		{
+			label: "Teléfono",
+			lines: [
+				{ text: contactInfo.phone.display, href: contactInfo.phone.href },
+				{ text: `Skype: ${contactInfo.skype}` },
+			],
+		},
+		{
+			label: "Correo",
+			lines: [
+				{ text: contactInfo.email, href: `mailto:${contactInfo.email}` },
+				{ text: contactInfo.web.display, href: contactInfo.web.href },
+			],
 		},
 	],
 	form: {
+		action: contactInfo.formAction,
+		hidden: [{ name: "_subject", value: contactInfo.formSubject }],
+		honeypot: "_gotcha",
 		fields: [
-			{ name: "name", label: "Name", type: "text", autocomplete: "name" },
-			{ name: "email", label: "Email", type: "email", autocomplete: "email" },
-			{ name: "message", label: "Message", type: "textarea" },
+			{ name: "Nombre", label: "Nombre", type: "text", autocomplete: "name" },
+			{ name: "email", label: "Correo", type: "email", autocomplete: "email" },
+			{ name: "Mensaje", label: "¿Qué quieres mejorar?", type: "textarea" },
 		],
-		submit: "Send Message",
-		sent: "Thanks! Your message is on its way to our team.",
-		invalid: "Please fill in the highlighted fields.",
-		label: "Contact form",
+		submit: cta.label,
+		sending: "Enviando…",
+		sent: "Recibimos tu solicitud. Te contactaremos pronto.",
+		invalid: "Completa los campos marcados para continuar.",
+		error: `No pudimos enviar tu solicitud. Escríbenos a ${contactInfo.email}.`,
+		label: "Formulario de contacto",
 	},
 } satisfies ComponentProps<typeof ContactPanel>;

@@ -1,0 +1,248 @@
+---
+/**
+ * The hero's floating mockups on a 580×560 stage: a "report" bar chart card
+ * (back), an "overview" gauge card (front), both sheared into the same tilted
+ * plane with skewY(17deg), and two upright portrait tiles. Each piece sits in
+ * a stack of wrappers so its transforms never collide:
+ * position → scroll parallax (`data-parallax`, translate) → entrance
+ * (`data-enter`, translate + opacity) → idle float (portraits) → the card.
+ */
+import type { HeroCardsText } from "./content";
+import { reveal } from "./reveal";
+
+export interface Props {
+	text: HeroCardsText;
+	/** Two portrait tile URLs (top, bottom); neutral slots without them. */
+	portraits?: (string | undefined)[];
+	portraitAlts?: (string | undefined)[];
+	/** Small avatar URLs at the foot of the bars (left to right). */
+	avatars?: (string | undefined)[];
+}
+
+const { text, portraits = [], portraitAlts = [], avatars = [] } = Astro.props;
+
+/** Gauge: 14 radial bars over 210°, centre (130, 178). */
+const segments = Array.from({ length: 14 }, (_, i) => {
+	const angle = ((195 - i * (210 / 13)) * Math.PI) / 180;
+	const at = (r: number) =>
+		`${(130 + r * Math.cos(angle)).toFixed(2)} ${(178 - r * Math.sin(angle)).toFixed(2)}`;
+	return {
+		d: `M${at(64)}L${at(100)}`,
+		lit: i < text.overview.filled,
+		index: i,
+	};
+});
+const parallax = {
+	back: "in-data-[motion=on]:translate-y-[calc((var(--scroll-progress,0.5)_-_0.5)*-21px)]",
+	front:
+		"in-data-[motion=on]:translate-y-[calc((var(--scroll-progress,0.5)_-_0.5)*34px)]",
+	top: "in-data-[motion=on]:translate-y-[calc((var(--scroll-progress,0.5)_-_0.5)*-40px)]",
+	bottom:
+		"in-data-[motion=on]:translate-y-[calc((var(--scroll-progress,0.5)_-_0.5)*-60px)]",
+} as const;
+const float =
+	"in-data-[motion=on]:animate-[cloudy-hero-home-float_7s_ease-in-out_infinite]";
+const plane = "origin-top-left [transform:skewY(17deg)]";
+const photoSlot =
+	"block size-full rounded-[12px] bg-(--color-surface-2,#efefef) object-cover";
+---
+
+<div
+	aria-hidden="true"
+	class="relative h-[560px] w-[580px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817)"
+>
+	<!-- Back card: bar chart report -->
+	<div class="absolute top-[25px] left-[196px]">
+		<div data-parallax class={parallax.back}>
+			<div data-enter data-stagger="cards" class={reveal.rise}>
+				<div
+					class:list={[
+						"relative h-[372px] w-[333px] rounded-[14px] bg-(--color-bg,#ffffff)",
+						plane,
+					]}
+				>
+					<p
+						class="absolute top-[20px] left-[17px] text-[17px] leading-[24px] font-medium"
+					>
+						{text.report.title}
+					</p>
+					<p
+						class="absolute top-[46px] left-[17px] text-[11px] leading-[16px] text-(--color-ink-soft,#6f6a66)"
+					>
+						{text.report.subtitle}
+					</p>
+					<p
+						class="absolute top-[33px] left-[261px] flex h-[26px] items-center gap-1 rounded-[6px] bg-(--color-surface,#f8f8f8) px-2 text-[11px] font-medium"
+					>
+						{text.report.filter}
+						<svg
+							class="size-[10px]"
+							viewBox="0 0 10 10"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.3"
+						>
+							<path d="m2.5 3.8 2.5 2.5 2.5-2.5" />
+						</svg>
+					</p>
+					<ul
+						class="absolute right-[27px] bottom-[16px] left-[40px] flex list-none items-end justify-between p-0"
+					>
+						{text.report.bars.slice(0, 5).map((bar, index) => (
+							<li class="flex w-[44px] flex-col items-center">
+								<span class="mb-[10px] rounded-full bg-(--color-accent,#594ffe) px-[6px] text-[10px] leading-[18px] font-medium text-(--color-accent-ink,#ffffff) tabular-nums">
+									{bar.value}
+								</span>
+								<span
+									style={`height:${bar.height}px`}
+									class:list={[
+										"relative block w-[44px] rounded-[22px]",
+										bar.faded
+											? "bg-(--color-surface,#f8f8f8)"
+											: "bg-[repeating-linear-gradient(135deg,#c9c9c9_0_2px,transparent_2px_9px)] bg-(--color-bg,#ffffff)",
+									]}
+								>
+									{!bar.faded &&
+										(avatars[index] ? (
+											<img
+												class="absolute bottom-[4px] left-[11px] size-[22px] rounded-full object-cover"
+												src={avatars[index]}
+												alt=""
+												width="22"
+												height="22"
+												decoding="async"
+											/>
+										) : (
+											<span class="absolute bottom-[4px] left-[11px] size-[22px] rounded-full bg-(--color-surface-2,#efefef)" />
+										))}
+								</span>
+								<span class="mt-[6px] text-[11px] leading-[16px] text-(--color-ink-soft,#6f6a66)">
+									{bar.month}
+								</span>
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Top portrait tile -->
+	<div class="absolute top-[42px] left-[122px] h-[113px] w-[86px]">
+		<div data-parallax class:list={["size-full", parallax.top]}>
+			<div
+				data-enter
+				data-stagger="cards"
+				class:list={["size-full", reveal.rise]}
+			>
+				<div class:list={["size-full", float]}>
+					{portraits[0] ? (
+						<img
+							class={photoSlot}
+							src={portraits[0]}
+							alt={portraitAlts[0] ?? ""}
+							width="86"
+							height="113"
+							loading="eager"
+							decoding="async"
+						/>
+					) : (
+						<span class={photoSlot} />
+					)}
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Front card: gauge overview -->
+	<div class="absolute top-[147px] left-[59px]">
+		<div data-parallax class={parallax.front}>
+			<div data-enter data-stagger="cards" class={reveal.rise}>
+				<div
+					class:list={[
+						"group/gauge relative h-[285px] w-[260px] rounded-[14px] bg-(--color-bg,#ffffff)",
+						plane,
+					]}
+				>
+					<p
+						class="absolute top-[18px] left-[23px] text-[17px] leading-[24px] font-medium"
+					>
+						{text.overview.title}
+					</p>
+					<span
+						class="absolute top-[58px] right-[23px] left-[23px] h-px bg-(--color-line,#ececec)"
+					></span>
+					<svg
+						class="absolute inset-0 h-[285px] w-[260px]"
+						viewBox="0 0 260 285"
+						fill="none"
+					>
+						{segments.map((segment) => (
+							<path
+								d={segment.d}
+								stroke={
+									segment.lit
+										? "var(--color-orange,#fb611f)"
+										: "var(--color-surface,#f8f8f8)"
+								}
+								stroke-width="20"
+								stroke-linecap="round"
+								style={`--seg:${segment.index}`}
+								class={
+									segment.lit
+										? "in-data-[motion=on]:[transition:opacity_0.3s_calc(0.6s+var(--seg)*60ms)] in-data-[motion=on]:in-data-[enter=hidden]:opacity-15"
+										: undefined
+								}
+							/>
+						))}
+					</svg>
+					<p
+						class="absolute top-[160px] left-0 w-full text-center text-[30px] leading-[36px] font-medium tracking-[-0.5px] tabular-nums"
+					>
+						{text.overview.value}
+					</p>
+					<p
+						class="absolute top-[198px] left-0 w-full text-center text-[11px] leading-[16px] text-(--color-ink-soft,#6f6a66)"
+					>
+						{text.overview.caption}
+					</p>
+					<p
+						class="absolute top-[244px] left-0 w-full text-center text-[13px] leading-[18px]"
+					>
+						{text.overview.note.before}<span
+							class="text-(--color-orange,#fb611f)"
+							>{text.overview.note.highlight}</span
+						>{text.overview.note.after}
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Bottom portrait tile -->
+	<div class="absolute top-[429px] left-[340px] h-[119px] w-[93px]">
+		<div data-parallax class:list={["size-full", parallax.bottom]}>
+			<div
+				data-enter
+				data-stagger="cards"
+				class:list={["size-full", reveal.rise]}
+			>
+				<div class:list={["size-full [animation-delay:-3.5s]", float]}>
+					{portraits[1] ? (
+						<img
+							class={photoSlot}
+							src={portraits[1]}
+							alt={portraitAlts[1] ?? ""}
+							width="93"
+							height="119"
+							loading="eager"
+							decoding="async"
+						/>
+					) : (
+						<span class={photoSlot} />
+					)}
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

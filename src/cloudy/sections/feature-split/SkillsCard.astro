@@ -1,0 +1,73 @@
+---
+/**
+ * "Skill strength" card: four bars (grey, orange, ink, violet) with values
+ * above and letters below, and a two-column legend of lettered chips.
+ * 359 × 343px, white, no shadow. Bar height follows the value (10 = 104px).
+ */
+import type { MockupText } from "./content";
+
+export interface Props {
+	text: MockupText["skills"];
+}
+
+const { text } = Astro.props;
+const max = Math.max(...text.bars.map((b) => b.value), 1);
+/** Bar and chip colours, in order. */
+const fills = [
+	"bg-(--color-surface-2,#efefef) text-(--color-ink,#1c1817)",
+	"bg-(--color-orange,#fb611f) text-(--color-orange-ink,#ffffff)",
+	"bg-(--color-ink,#1c1817) text-(--color-bg,#ffffff)",
+	"bg-(--color-accent,#594ffe) text-(--color-accent-ink,#ffffff)",
+];
+const chips = [
+	"bg-(--color-surface,#f8f8f8) text-(--color-ink,#1c1817)",
+	"bg-(--color-orange,#fb611f) text-(--color-orange-ink,#ffffff)",
+	"bg-(--color-ink,#1c1817) text-(--color-bg,#ffffff)",
+	"bg-[#5ca3a6] text-(--color-bg,#ffffff)",
+];
+---
+
+<div
+	class="size-full rounded-(--radius-card,16px) bg-(--color-bg,#ffffff) px-[24px] pt-[20px] text-(--color-ink,#1c1817)"
+>
+	<p class="m-0 -ml-[2px] text-[18px] leading-[28px] font-semibold">
+		{text.title}
+	</p>
+	<ul
+		class="mx-0 mt-[22px] mb-0 flex h-[128px] list-none items-end gap-[16px] p-0"
+	>
+		{text.bars.map((b, i) => (
+			<li class="flex w-[66px] flex-col items-center">
+				<span class="mb-[8px] text-[12px] leading-[16px] text-(--color-ink-soft,#6f6a66)">
+					{b.value}
+				</span>
+				<span
+					class:list={["block w-full rounded-t-[4px]", fills[i % fills.length]]}
+					style={`height:${Math.max(20, Math.round((b.value / max) * 104))}px`}
+				/>
+			</li>
+		))}
+	</ul>
+	<ul
+		class="mx-0 mt-[6px] mb-0 flex list-none gap-[16px] p-0 text-[12px] leading-[16px] text-(--color-ink-soft,#6f6a66)"
+	>
+		{text.bars.map((b) => <li class="w-[66px] text-center">{b.key}</li>)}
+	</ul>
+	<ul
+		class="mx-0 mt-[30px] mb-0 grid list-none grid-cols-[175px_1fr] gap-y-[12px] p-0 text-[14px] leading-[26px]"
+	>
+		{text.bars.map((b, i) => (
+			<li class="flex items-center gap-[12px]">
+				<span
+					class:list={[
+						"grid size-[26px] place-items-center rounded-[4px] text-[11px] font-medium",
+						chips[i % chips.length],
+					]}
+				>
+					{b.key}
+				</span>
+				{b.label}
+			</li>
+		))}
+	</ul>
+</div>

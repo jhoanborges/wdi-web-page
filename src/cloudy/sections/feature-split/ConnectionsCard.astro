@@ -1,0 +1,121 @@
+---
+/**
+ * "Connections" card: a title with a date range, three dotted stats on the
+ * left and a ring chart on the right (teal outer ring, orange arc, grey inner
+ * ring, round avatar in the middle). 362 × 345px, white, no shadow. The
+ * gradient ids carry a per-instance suffix so several cards can share a page.
+ */
+import type { MockupText } from "./content";
+
+export interface Props {
+	text: MockupText["connections"];
+	avatar?: string;
+}
+
+const { text, avatar } = Astro.props;
+const uid = `fsc${Math.random().toString(36).slice(2, 7)}`;
+const dots = [
+	"bg-(--color-ink,#1c1817)",
+	"bg-(--color-orange,#fb611f)",
+	"bg-[#f9c86a]",
+];
+---
+
+<div
+	class="relative size-full rounded-(--radius-card,16px) bg-(--color-bg,#ffffff) px-[22px] pt-[20px] text-(--color-ink,#1c1817)"
+>
+	<div class="flex items-center justify-between">
+		<p class="m-0 text-[18px] leading-[28px] font-semibold">{text.title}</p>
+		<p
+			class="m-0 flex items-center gap-[6px] text-[13px] leading-[20px] text-(--color-ink-muted,#4f4b48)"
+		>
+			{text.range}
+			<svg width="8" height="5" viewBox="0 0 8 5" aria-hidden="true">
+				<path
+					d="M1 1l3 3 3-3"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+			</svg>
+		</p>
+	</div>
+	<ul class="mx-0 mt-[38px] mb-0 grid list-none gap-[37px] p-0">
+		{text.stats.map((s, i) => (
+			<li>
+				<span class="flex items-center gap-[5px] text-[15px] leading-[20px] text-(--color-ink-soft,#6f6a66)">
+					<span
+						class:list={[
+							"block size-[8px] rounded-[50%]",
+							dots[i % dots.length],
+						]}
+					/>
+					{s.label}
+				</span>
+				<span class="mt-[10px] block text-[18px] leading-[24px] font-medium">
+					{s.value}
+				</span>
+			</li>
+		))}
+	</ul>
+	<svg
+		class="absolute top-[100px] left-[121px]"
+		width="220"
+		height="220"
+		viewBox="0 0 220 220"
+		aria-hidden="true"
+	>
+		<defs>
+			<linearGradient id={`${uid}-teal`} x1="0" y1="1" x2="1" y2="0">
+				<stop offset="0" stop-color="#5ca3a6" />
+				<stop offset="0.6" stop-color="#8fc0c2" />
+				<stop offset="1" stop-color="#5ca3a6" stop-opacity="0" />
+			</linearGradient>
+			<linearGradient id={`${uid}-orange`} x1="0" y1="0" x2="0" y2="1">
+				<stop offset="0" stop-color="#fb611f" stop-opacity="0.15" />
+				<stop offset="0.45" stop-color="#fb611f" />
+				<stop offset="1" stop-color="#fb611f" stop-opacity="0.1" />
+			</linearGradient>
+		</defs>
+		<circle
+			cx="110"
+			cy="110"
+			r="107"
+			fill="none"
+			stroke={`url(#${uid}-teal)`}
+			stroke-width="3"
+		/>
+		<path
+			d="M110 28a82 82 0 0 1 0 164"
+			fill="none"
+			stroke={`url(#${uid}-orange)`}
+			stroke-width="3"
+			stroke-linecap="round"
+		/>
+		<circle
+			cx="110"
+			cy="110"
+			r="54"
+			fill="none"
+			stroke="var(--color-line,#ececec)"
+			stroke-width="3"
+		/>
+	</svg>
+	<span
+		class="absolute top-[180px] left-[201px] block size-[60px] overflow-hidden rounded-[50%] bg-(--color-surface-2,#efefef)"
+	>
+		{avatar && (
+			<img
+				class="block size-full object-cover"
+				src={avatar}
+				alt=""
+				width="60"
+				height="60"
+				loading="lazy"
+				decoding="async"
+			/>
+		)}
+	</span>
+</div>

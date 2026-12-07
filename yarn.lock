@@ -558,10 +558,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/ibm-plex-sans@npm:5.3.0":
+"@fontsource-variable/inter@npm:5.3.0":
   version: 5.3.0
-  resolution: "@fontsource-variable/ibm-plex-sans@npm:5.3.0"
-  checksum: 10c0/3fe44e92a441c956654d08be2fc1310f5527e241961f1386f4dcbe1ecfee4d3a387e1ca8b108afa48184647f3aa9db0d6547c2dd63a0442c2d369401c9a2e306
+  resolution: "@fontsource-variable/inter@npm:5.3.0"
+  checksum: 10c0/46fbe41e8482a718f99634c8254346c6081d615415059be12e177224c903d688199125967825e75d4b8122668fd83f70880e11d4e02d08c20b503c65fe2a96d1
   languageName: node
   linkType: hard
 
@@ -1854,6 +1854,27 @@ __metadata:
   languageName: node
   linkType: hard
 
+"framer-motion@npm:15.0.1":
+  version: 15.0.1
+  resolution: "framer-motion@npm:15.0.1"
+  dependencies:
+    motion-dom: "npm:15.0.1"
+    motion-utils: "npm:15.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+    remix: ^3.1.0
+  peerDependenciesMeta:
+    react:
+      optional: true
+    react-dom:
+      optional: true
+    remix:
+      optional: true
+  checksum: 10c0/57a743e9ff378d516f5f624c4c0a3766e75503991a65ebe50c94606a5909fa6293f30b0f2e78407cfc902ddaef1710df26d554ab4c9286b4c7526155a6733607
+  languageName: node
+  linkType: hard
+
 "fsevents@npm:~2.3.3":
   version: 2.3.3
   resolution: "fsevents@npm:2.3.3"
@@ -2153,19 +2174,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:^1.88.0":
-  version: 1.88.0
-  resolution: "lucide-react@npm:1.88.0"
-  peerDependencies:
-    "@types/react": "*"
-    react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  peerDependenciesMeta:
-    "@types/react":
-      optional: true
-  checksum: 10c0/80ff519525b8cc9f10b6d9c6efb973bab317bb5a81f797de799fbee6c46bd6d8d0eab73bbb68d8b0568551b20560d2a566c0adcc100f8dffd389809222cc5493
-  languageName: node
-  linkType: hard
-
 "magic-string@npm:^1.1.0, magic-string@npm:^1.4.5":
   version: 1.4.5
   resolution: "magic-string@npm:1.4.5"
@@ -2272,6 +2280,42 @@ __metadata:
   dependencies:
     minipass: "npm:^7.1.2"
   checksum: 10c0/5aad75ab0090b8266069c9aabe582c021ae53eb33c6c691054a13a45db3b4f91a7fb1bd79151e6b4e9e9a86727b522527c0a06ec7d45206b745d54cd3097bcec
+  languageName: node
+  linkType: hard
+
+"motion-dom@npm:15.0.1":
+  version: 15.0.1
+  resolution: "motion-dom@npm:15.0.1"
+  dependencies:
+    motion-utils: "npm:15.0.0"
+  checksum: 10c0/c1c0fbe53082a7132a5004d4726c231282dce83be34e168ddc1a03aaffc4974dac21ea452d0ba3e99c06a541e5458a39e45fe5e5ae2c3375bb4bc58755424151
+  languageName: node
+  linkType: hard
+
+"motion-utils@npm:15.0.0":
+  version: 15.0.0
+  resolution: "motion-utils@npm:15.0.0"
+  checksum: 10c0/caa96496d2ccfbfbcc4dc177a1629c50068d566dfcffe4217c4e5eccdcd54430e39ebae1252c068d4d882d5c7e981291b082b81995f8f27cd798c79cfd0e1b17
+  languageName: node
+  linkType: hard
+
+"motion@npm:^15.0.1":
+  version: 15.0.1
+  resolution: "motion@npm:15.0.1"
+  dependencies:
+    framer-motion: "npm:15.0.1"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+    remix: ^3.1.0
+  peerDependenciesMeta:
+    react:
+      optional: true
+    react-dom:
+      optional: true
+    remix:
+      optional: true
+  checksum: 10c0/75ff3f3faa3942e80b0c899bc6d0213b84a9d9cbad36d16c3238ea4f3b03386918e5c3ea2c8505b1da0a1ef962013eeef7b93e693fb2a72bdac18ff92399c65a
   languageName: node
   linkType: hard
 
@@ -2819,6 +2863,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"simple-icons@npm:^16.40.0":
+  version: 16.40.0
+  resolution: "simple-icons@npm:16.40.0"
+  checksum: 10c0/00c27a816508da9f5f92a2c044d9c4c2e82bb4cf7ad2c2de276194cfbc7be67df0680a03db8cd122b421aad7389d56875d63e5e33412afda32556cdcdd45116d
+  languageName: node
+  linkType: hard
+
 "sisteransi@npm:^2.0.0":
   version: 2.0.1
   resolution: "sisteransi@npm:2.0.1"
@@ -3250,15 +3301,16 @@ __metadata:
   dependencies:
     "@astrojs/react": "npm:7.1.9"
     "@biomejs/biome": "npm:2.6.10"
-    "@fontsource-variable/ibm-plex-sans": "npm:5.3.0"
+    "@fontsource-variable/inter": "npm:5.3.0"
     "@tailwindcss/vite": "npm:4.3.5"
     "@types/react": "npm:19.3.3"
     "@types/react-dom": "npm:19.3.0"
     astro: "npm:^7.4.14"
     lenis: "npm:1.3.28"
-    lucide-react: "npm:^1.88.0"
+    motion: "npm:^15.0.1"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
+    simple-icons: "npm:^16.40.0"
     tailwindcss: "npm:4.3.5"
   languageName: unknown
   linkType: soft

@@ -8,6 +8,7 @@
  * SectionMotion.tsx (a React island) fades the heading and the cards up one after another.
  */
 
+import Emphasis from "../../components/Emphasis.astro";
 import { defaultItems, defaultTitle } from "./content";
 import { reveal } from "./reveal";
 import SectionMotion from "./SectionMotion";
@@ -56,7 +57,11 @@ const DISPLAY =
 			data-enter
 		>
 			{title.map((line, i) =>
-				i === 0 ? line : [<br class="max-[767px]:hidden" />, " ", line],
+				i === 0 ? (
+					<Emphasis text={line} />
+				) : (
+					[<br class="max-[767px]:hidden" />, " ", <Emphasis text={line} />]
+				),
 			)}
 		</Heading>
 		<ul
@@ -66,7 +71,7 @@ const DISPLAY =
 			{items.map((t) => (
 				<li
 					class:list={[
-						"flex min-h-[423px] flex-col rounded-[8px] bg-(--color-sunken,#f7f7f8) p-[30px] max-[767px]:min-h-[394px]",
+						"fx-lift flex min-h-[423px] flex-col rounded-[8px] bg-(--color-sunken,#f7f7f8) p-[30px] max-[767px]:min-h-[394px]",
 						reveal.rise,
 					]}
 					data-item="testimonial"

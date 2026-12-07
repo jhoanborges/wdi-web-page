@@ -5,11 +5,12 @@
  * side by side, a message field and a dark full-width submit button. Below 768px the details and
  * the name and email fields stack.
  *
- * The form is a demo (no backend): DemoForm.tsx (a React island) checks the required fields in the
- * browser and shows a short confirmation. SectionMotion.tsx (a React island) rises the parts in.
+ * DemoForm.tsx (a React island) checks the required fields in the browser, posts the form to
+ * `form.action` with fetch() when one is set (a demo without it) and announces the result. SectionMotion.tsx (a React island) rises the parts in.
  * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
  */
 
+import Emphasis from "../../components/Emphasis.astro";
 import { defaultForm, defaultInfo } from "./content";
 import DemoForm from "./DemoForm";
 import { reveal } from "./reveal";
@@ -41,6 +42,14 @@ export interface Props {
 		submit: string;
 		sent: string;
 		invalid: string;
+		/** Status while the form posts to `action`. */
+		sending?: string;
+		/** Status when the post to `action` fails. */
+		error?: string;
+		/** Hidden fields sent with the form (e.g. Formspree's `_subject`). */
+		hidden?: { name: string; value: string }[];
+		/** Name of an invisible honeypot field for spam bots (e.g. Formspree's `_gotcha`). */
+		honeypot?: string;
 		/** Where the form posts without JavaScript. Leave empty for the demo. */
 		action?: string;
 		/** Accessible name of the form. */
@@ -98,7 +107,7 @@ const long = form.fields.filter((f) => f.type === "textarea");
 				data-stagger="panel"
 			>
 				{eyebrow && (
-					<p class="m-0 mb-6 text-[18px] leading-[28px] font-semibold text-(--color-indigo,#4040ff) max-md:mb-4">
+					<p class="m-0 mb-6 text-[18px] leading-[28px] font-semibold text-(--color-brand,#175967) max-md:mb-4">
 						{eyebrow}
 					</p>
 				)}
@@ -106,7 +115,9 @@ const long = form.fields.filter((f) => f.type === "textarea");
 					{lines.map((line, i) => (
 						<Fragment>
 							{i > 0 && " "}
-							<span class="md:block">{line}</span>
+							<span class="md:block">
+								<Emphasis text={line} />
+							</span>
 						</Fragment>
 					))}
 				</Heading>
@@ -182,6 +193,19 @@ const long = form.fields.filter((f) => f.type === "textarea");
 				action={form.action}
 				aria-label={form.label ?? "Contact form"}
 			>
+				{form.hidden?.map((h) => (
+					<input type="hidden" name={h.name} value={h.value} />
+				))}
+				{form.honeypot && (
+					<input
+						class="hidden"
+						type="text"
+						name={form.honeypot}
+						tabindex="-1"
+						autocomplete="off"
+						aria-hidden="true"
+					/>
+				)}
 				<div class="grid grid-cols-2 gap-[15px] max-md:grid-cols-1">
 					{short.map((f) => (
 						<div>
@@ -216,12 +240,18 @@ const long = form.fields.filter((f) => f.type === "textarea");
 				))}
 				<div>
 					<button
-						class="block h-[54px] w-full cursor-pointer rounded-[8px] border-0 bg-(--color-night,#1e1a1c) px-4 text-[16px] font-semibold text-(--color-on-night,#ffffff) transition-colors duration-200 hover:bg-(--color-night-2,#2c272a)"
+						class="btn-lime block h-[54px] w-full cursor-pointer rounded-[8px] border-0 bg-(--color-night,#1e1a1c) px-4 text-[16px] font-semibold text-(--color-on-night,#ffffff) transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--color-night,#1e1a1c)_78%,white)]"
 						type="submit"
 					>
 						{form.submit}
 					</button>
-					<DemoForm client:idle sent={form.sent} invalid={form.invalid} />
+					<DemoForm
+						client:idle
+						sent={form.sent}
+						invalid={form.invalid}
+						sending={form.sending}
+						error={form.error}
+					/>
 				</div>
 			</form>
 		</div>

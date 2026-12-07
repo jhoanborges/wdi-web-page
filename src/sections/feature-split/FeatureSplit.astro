@@ -8,6 +8,7 @@
  * SectionMotion.tsx (a React island) fades the media and the copy up as they scroll in.
  */
 
+import Emphasis from "../../components/Emphasis.astro";
 import CtaButton from "./CtaButton.astro";
 import {
 	defaultBooking,
@@ -117,7 +118,7 @@ const featureIcons = {
 			data-enter
 			aria-hidden="true"
 		>
-			<div class:list={[STAGE_SCALE, box.stage]}>
+			<div class:list={[STAGE_SCALE, box.stage, "fx-float"]}>
 				{mockup === "booking" && <MockBooking data={booking} />}
 				{mockup === "payment" && <MockPayment data={payment} />}
 				{mockup === "leads" && <MockLeads data={leads} />}
@@ -129,7 +130,7 @@ const featureIcons = {
 			{eyebrow && (
 				<p
 					class:list={[
-						"m-0 mb-[26px] flex items-center gap-[11px] text-[18px] leading-[28px] font-medium text-(--color-accent,#ee5622) max-[991px]:justify-center",
+						"m-0 mb-[26px] flex items-center gap-[11px] text-[18px] leading-[28px] font-medium text-(--color-brand,#175967) max-[991px]:justify-center",
 						reveal.rise,
 					]}
 					data-enter
@@ -162,7 +163,11 @@ const featureIcons = {
 				data-stagger="copy"
 			>
 				{title.map((line, i) =>
-					i === 0 ? line : [<br class="max-[1439px]:hidden" />, " ", line],
+					i === 0 ? (
+						<Emphasis text={line} />
+					) : (
+						[<br class="max-[1439px]:hidden" />, " ", <Emphasis text={line} />]
+					),
 				)}
 			</Heading>
 			{text && (
@@ -201,7 +206,7 @@ const featureIcons = {
 						<li data-item="feature">
 							{f.icon && (
 								<svg
-									class="size-[34px] text-(--color-accent,#ee5622)"
+									class="size-[34px] text-(--color-brand,#175967)"
 									viewBox="0 0 34 34"
 									fill="none"
 									aria-hidden="true"

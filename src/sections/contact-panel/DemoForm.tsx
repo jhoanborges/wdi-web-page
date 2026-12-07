@@ -8,13 +8,18 @@ import { useDemoForm } from "./use-demo-form";
 export default function DemoForm({
 	sent,
 	invalid,
+	sending = "",
+	error = "",
 }: {
 	sent: string;
 	invalid: string;
+	sending?: string;
+	error?: string;
 }) {
 	const ref = useRef<HTMLParagraphElement>(null);
 	const state = useDemoForm(ref);
-	const message = state === "sent" ? sent : state === "invalid" ? invalid : "";
+	const messages = { idle: "", sent, invalid, sending, error };
+	const message = messages[state];
 	return (
 		<p
 			ref={ref}

@@ -8,6 +8,7 @@
  * SectionMotion.tsx (a React island) fades the heading and the apps up one after another.
  */
 
+import Emphasis from "../../components/Emphasis.astro";
 import { defaultApps, defaultText } from "./content";
 import { glyphs } from "./glyphs";
 import { reveal } from "./reveal";
@@ -102,7 +103,7 @@ const s = sizes[size];
 			]}
 			data-enter
 		>
-			{title}
+			<Emphasis text={title} />
 		</Heading>
 		{text && (
 			<p

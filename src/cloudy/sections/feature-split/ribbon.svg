@@ -1,0 +1,109 @@
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox="0 0 420 470"
+	fill="none"
+	aria-hidden="true"
+>
+	<defs>
+		<linearGradient id="cr-f0" x1="0" y1="0" x2="0.6" y2="1">
+			<stop offset="0" stop-color="#f6c0b4" />
+			<stop offset="0.5" stop-color="#ef9a7c" />
+			<stop offset="1" stop-color="#e06a3c" />
+		</linearGradient>
+		<linearGradient id="cr-u0" x1="0" y1="0" x2="0.3" y2="1">
+			<stop offset="0" stop-color="#a5441a" />
+			<stop offset="0.5" stop-color="#5e1e06" />
+			<stop offset="1" stop-color="#2a0c02" />
+		</linearGradient>
+		<linearGradient id="cr-f1" x1="0" y1="0" x2="0.6" y2="1">
+			<stop offset="0" stop-color="#f6a27c" />
+			<stop offset="0.5" stop-color="#ef7438" />
+			<stop offset="1" stop-color="#d4501a" />
+		</linearGradient>
+		<linearGradient id="cr-u1" x1="0" y1="0" x2="0.3" y2="1">
+			<stop offset="0" stop-color="#a5441a" />
+			<stop offset="0.5" stop-color="#5e1e06" />
+			<stop offset="1" stop-color="#2a0c02" />
+		</linearGradient>
+		<linearGradient id="cr-f2" x1="0" y1="0" x2="0.6" y2="1">
+			<stop offset="0" stop-color="#f2885a" />
+			<stop offset="0.5" stop-color="#e85a26" />
+			<stop offset="1" stop-color="#c03c12" />
+		</linearGradient>
+		<linearGradient id="cr-u2" x1="0" y1="0" x2="0.3" y2="1">
+			<stop offset="0" stop-color="#a5441a" />
+			<stop offset="0.5" stop-color="#5e1e06" />
+			<stop offset="1" stop-color="#2a0c02" />
+		</linearGradient>
+		<linearGradient id="cr-f3" x1="0" y1="0" x2="0.6" y2="1">
+			<stop offset="0" stop-color="#f07a6a" />
+			<stop offset="0.5" stop-color="#e0402e" />
+			<stop offset="1" stop-color="#b02810" />
+		</linearGradient>
+		<linearGradient id="cr-u3" x1="0" y1="0" x2="0.3" y2="1">
+			<stop offset="0" stop-color="#a5441a" />
+			<stop offset="0.5" stop-color="#5e1e06" />
+			<stop offset="1" stop-color="#2a0c02" />
+		</linearGradient>
+	</defs>
+	<path
+		d="M40 250 C90 310 200 340 430 420 L430 300 C210 290 100 270 40 250 Z"
+		fill="url(#cr-u0)"
+	/>
+	<path
+		d="M120 -10 C10 60 -15 150 40 250 C100 270 210 290 430 300 L430 -10 Z"
+		fill="url(#cr-f0)"
+	/>
+	<path
+		d="M120 -10 C10 60 -15 150 40 250"
+		fill="none"
+		stroke="#ffe3da"
+		stroke-opacity="0.55"
+		stroke-width="2.5"
+	/>
+	<path
+		d="M122 302 C172 362 282 392 430 472 L430 352 C292 342 182 322 122 302 Z"
+		fill="url(#cr-u1)"
+	/>
+	<path
+		d="M202 -10 C92 60 67 202 122 302 C182 322 292 342 430 352 L430 -10 Z"
+		fill="url(#cr-f1)"
+	/>
+	<path
+		d="M202 -10 C92 60 67 202 122 302"
+		fill="none"
+		stroke="#ffe3da"
+		stroke-opacity="0.55"
+		stroke-width="2.5"
+	/>
+	<path
+		d="M204 354 C254 414 364 444 430 524 L430 404 C374 394 264 374 204 354 Z"
+		fill="url(#cr-u2)"
+	/>
+	<path
+		d="M284 -10 C174 60 149 254 204 354 C264 374 374 394 430 404 L430 -10 Z"
+		fill="url(#cr-f2)"
+	/>
+	<path
+		d="M284 -10 C174 60 149 254 204 354"
+		fill="none"
+		stroke="#ffe3da"
+		stroke-opacity="0.55"
+		stroke-width="2.5"
+	/>
+	<path
+		d="M286 406 C336 466 446 496 430 576 L430 456 C456 446 346 426 286 406 Z"
+		fill="url(#cr-u3)"
+	/>
+	<path
+		d="M366 -10 C256 60 231 306 286 406 C346 426 456 446 430 456 L430 -10 Z"
+		fill="url(#cr-f3)"
+	/>
+	<path
+		d="M366 -10 C256 60 231 306 286 406"
+		fill="none"
+		stroke="#ffe3da"
+		stroke-opacity="0.55"
+		stroke-width="2.5"
+	/>
+</svg>

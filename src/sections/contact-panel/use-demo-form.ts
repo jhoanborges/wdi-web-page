@@ -1,13 +1,15 @@
 import { type RefObject, useEffect, useState } from "react";
 
-export type FormState = "idle" | "invalid" | "sent";
+export type FormState = "idle" | "invalid" | "sending" | "sent" | "error";
 
 /**
  * Demo submit handling for the server-rendered form that contains `ref`. There is no backend:
  * on submit the hook checks the required fields with the browser's own validation, marks each
  * invalid field with aria-invalid and focuses the first one; when everything is valid it clears
  * the form and reports "sent". Fields are re-checked as the visitor types.
- * Replace the `sent` branch with a fetch() to your form endpoint to make it live.
+ * When the form has an `action` (e.g. a Formspree endpoint), a valid submit is sent there with
+ * fetch() as FormData (Accept: application/json): "sending" while it goes, then "sent" or "error".
+ * Without an action it stays a demo and reports "sent" right away.
  */
 export function useDemoForm(ref: RefObject<HTMLElement | null>): FormState {
 	const [state, setState] = useState<FormState>("idle");
@@ -35,8 +37,24 @@ export function useDemoForm(ref: RefObject<HTMLElement | null>): FormState {
 				setState("invalid");
 				return;
 			}
-			form.reset();
-			setState("sent");
+			const action = form.getAttribute("action");
+			if (!action) {
+				form.reset();
+				setState("sent");
+				return;
+			}
+			setState("sending");
+			fetch(action, {
+				method: "POST",
+				body: new FormData(form),
+				headers: { Accept: "application/json" },
+			})
+				.then((res) => {
+					if (!res.ok) throw new Error(String(res.status));
+					form.reset();
+					setState("sent");
+				})
+				.catch(() => setState("error"));
 		};
 		const onInput = (event: Event) => {
 			const field = event.target as HTMLInputElement;

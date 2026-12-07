@@ -8,6 +8,7 @@
  * SectionMotion.tsx (a React island) fades the photos and the copy up as they scroll in.
  */
 
+import Emphasis from "../../components/Emphasis.astro";
 import { defaultCta, defaultText, defaultTitle } from "./content";
 import { reveal } from "./reveal";
 import SectionMotion from "./SectionMotion";
@@ -50,7 +51,7 @@ const DISPLAY =
 	"font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif)";
 const EASE =
 	"transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
-const PHOTO = "absolute rounded-[6px] object-cover";
+const PHOTO = "fx-zoom fx-unveil absolute rounded-[6px] object-cover";
 const SLOT = "absolute rounded-[6px] bg-(--color-night-2,#2c272a)";
 ---
 
@@ -152,7 +153,15 @@ const SLOT = "absolute rounded-[6px] bg-(--color-night-2,#2c272a)";
 				data-stagger="copy"
 			>
 				{title.map((line, i) =>
-					i === 0 ? line : [<br class="max-[991px]:hidden" />, " ", line],
+					i === 0 ? (
+						<Emphasis text={line} onDark />
+					) : (
+						[
+							<br class="max-[991px]:hidden" />,
+							" ",
+							<Emphasis text={line} onDark />,
+						]
+					),
 				)}
 			</Heading>
 			{text && (
@@ -174,7 +183,7 @@ const SLOT = "absolute rounded-[6px] bg-(--color-night-2,#2c272a)";
 					data-stagger="copy"
 				>
 					<a
-						class="group inline-flex h-14 items-center gap-[11px] rounded-[8px] bg-(--color-accent,#ee5622) px-4 text-[16px] leading-[24px] font-medium text-(--color-accent-ink,#ffffff) no-underline transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--color-accent,#ee5622)_88%,black)]"
+						class="group inline-flex h-14 items-center gap-[11px] rounded-[8px] bg-(--color-secondary,#e8e7e9) px-4 text-[16px] leading-[24px] font-medium text-(--color-ink,#1e1a1c) no-underline transition-colors duration-300 hover:bg-(--color-brand,#175967) hover:text-(--color-brand-ink,#ffffff)"
 						href={cta.href}
 					>
 						{cta.label}

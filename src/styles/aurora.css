@@ -1,0 +1,58 @@
+/*
+ * Énfasis Aurora (Magic UI aurora-text) para src/components/Emphasis.astro.
+ * Degradado de 135° con los colores de la aurora, recortado al texto, fijo (sin el vaivén
+ * del componente original) y con un pulso suave de opacidad.
+ *
+ * Paleta WDI con toque de color: el verde azulado del logo (color principal), el verde del
+ * logo, y el azul y el violeta de la aurora original. Contraste (texto grande, mínimo 3:1):
+ * - Claro: #175967 7.9:1 · #5b8a2a 4.1:1 (el verde del logo, #799c3e, oscurecido; el original
+ *   da 3.2:1) · #0070f3 4.6:1 · #7928ca 7.1:1 sobre blanco.
+ * - Oscuro y bandas oscuras: las mismas variantes aclaradas, 5.7:1 o más.
+ */
+:root {
+	--aurora-1: #175967;
+	--aurora-2: #5b8a2a;
+	--aurora-3: #0070f3;
+	--aurora-4: #7928ca;
+}
+
+:root.dark,
+.aurora-dark {
+	--aurora-1: #5fb894;
+	--aurora-2: #a8cc6b;
+	--aurora-3: #4d9fff;
+	--aurora-4: #b57bff;
+}
+
+.aurora-text {
+	background-image: linear-gradient(
+		135deg,
+		var(--aurora-1),
+		var(--aurora-2),
+		var(--aurora-3),
+		var(--aurora-4)
+	);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+	color: transparent;
+	animation: aurora-pulse 3s ease-in-out infinite;
+}
+
+/* Pulso pequeño: el énfasis baja apenas de intensidad y vuelve (mínimo 0.82, sigue legible). */
+@keyframes aurora-pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.82;
+	}
+}
+
+/* Movimiento reducido: sin pulso. */
+@media (prefers-reduced-motion: reduce) {
+	.aurora-text {
+		animation: none;
+	}
+}

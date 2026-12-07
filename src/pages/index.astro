@@ -1,27 +1,52 @@
 ---
+/**
+ * Home: template Flowy con los textos de WDI (src/content/home.ts) y cuatro secciones del
+ * template Cloudy (src/cloudy/): banda de cifras, herramientas de desarrollo, tarjetas de herramientas,
+ * y banner CTA (en lugar del CTA de Flowy). El contacto es el panel de Flowy. Cada sección de Cloudy va dentro de `.cloudy`, que le da sus propios
+ * tokens (src/styles/cloudy-scope.css).
+ */
+import { integrations, stats, tools } from "../cloudy/content/pages/home";
+import { ctaBanner } from "../cloudy/data/site";
+import CtaBanner from "../cloudy/sections/cta-banner/CtaBanner.astro";
+import IntegrationGrid from "../cloudy/sections/integration-grid/IntegrationGrid.astro";
+import StatsBand from "../cloudy/sections/stats-band/StatsBand.astro";
+import ToolCards from "../cloudy/sections/tool-cards/ToolCards.astro";
 import * as home from "../content/home";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import AiCoreSection from "../sections/ai-core/AiCoreSection.astro";
+import AiScroll from "../sections/ai-scroll/AiScroll.astro";
 import AppGrid from "../sections/app-grid/AppGrid.astro";
 import ContactPanel from "../sections/contact-panel/ContactPanel.astro";
-import CtaTry from "../sections/cta-try/CtaTry.astro";
 import DarkSplit from "../sections/dark-split/DarkSplit.astro";
 import FeatureSplit from "../sections/feature-split/FeatureSplit.astro";
 import HeroLeads from "../sections/hero-leads/HeroLeads.astro";
 import LogoMarquee from "../sections/logo-marquee/LogoMarquee.astro";
 import RemoteSplit from "../sections/remote-split/RemoteSplit.astro";
-import TestimonialCards from "../sections/testimonial-cards/TestimonialCards.astro";
+import ValueTabs from "../sections/value-tabs/ValueTabs.astro";
 ---
 
-<SiteLayout footer="dark">
+<SiteLayout footer="dark" overlayHeader>
 	<HeroLeads {...home.hero} />
 	<LogoMarquee {...home.logos} />
 	<FeatureSplit {...home.splitBooking} />
 	<FeatureSplit {...home.splitPayment} />
 	<FeatureSplit {...home.splitLeads} />
-	<TestimonialCards {...home.testimonials} />
+	<div class="cloudy">
+		<StatsBand {...stats} />
+	</div>
+	<ValueTabs {...home.testimonials} />
 	<DarkSplit {...home.darkSplit} />
 	<RemoteSplit {...home.remoteSplit} />
 	<AppGrid {...home.apps} />
-	<CtaTry {...home.ctaTry} />
-	<ContactPanel {...home.contact} />
+	<AiScroll {...home.aiScroll} />
+	<AiCoreSection {...home.aiCore} />
+	<div class="cloudy cloudy-unify">
+		<IntegrationGrid {...integrations} />
+		<ToolCards {...tools} />
+		<CtaBanner {...ctaBanner} />
+	</div>
+	<!-- Contacto oculto por ahora (los botones de acción abren WhatsApp). No borrar. -->
+	<div hidden>
+		<ContactPanel {...home.contact} />
+	</div>
 </SiteLayout>

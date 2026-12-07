@@ -1,0 +1,222 @@
+---
+/**
+ * One white dashboard panel (356px wide, clipped at the card's bottom edge):
+ * a people list, a three-line chart or a task timeline. Its parts draw in as
+ * the card reveals (lines trace, bars grow) through `group-data-[enter=…]/card`
+ * variants on the card's `data-enter` state; without JavaScript, or with
+ * reduced motion, everything shows at once.
+ */
+import type { ToolMockup, ToolMockupText } from "./content";
+import { series, smoothPath } from "./curves";
+
+export interface Props {
+	kind: ToolMockup;
+	text: ToolMockupText;
+	/** Avatar URLs for the people rows; an initials circle shows without one. */
+	avatars?: (string | undefined)[];
+}
+
+const { kind, text, avatars = [] } = Astro.props;
+const initials = (name: string) =>
+	name
+		.split(" ")
+		.map((part) => part[0])
+		.join("")
+		.slice(0, 2);
+
+/** Gantt bars: left, width and colour classes, in px on the 356px panel. */
+const bars = [
+	"left-[69px] w-[84px] bg-(--color-orange,#fb611f) text-(--color-orange-ink,#ffffff)",
+	"left-[106px] w-[131px] bg-(--color-accent,#594ffe) text-(--color-accent-ink,#ffffff)",
+	"left-[145px] w-[92px] bg-[#82c0f3] text-white",
+	"left-[83px] w-[154px] bg-[#242635] text-white",
+] as const;
+const barTops = [
+	"top-[136px]",
+	"top-[164px]",
+	"top-[192px]",
+	"top-[220px]",
+] as const;
+const trace =
+	"in-data-[motion=on]:[transition:stroke-dashoffset_1.6s_cubic-bezier(0.22,1,0.36,1)_0.35s] in-data-[motion=on]:group-data-[enter=hidden]/card:[stroke-dashoffset:1]";
+const grow =
+	"origin-left in-data-[motion=on]:[transition:scale_0.9s_cubic-bezier(0.22,1,0.36,1)_calc(0.3s+var(--bar,0)*0.12s)] in-data-[motion=on]:group-data-[enter=hidden]/card:scale-x-0";
+const head =
+	"flex items-center justify-between border-b border-b-(--color-line,#ececec) pb-[19px]";
+const headTitle =
+	"text-[19px] leading-[28px] font-medium text-(--color-ink,#1c1817)";
+const chip =
+	"rounded-[6px] bg-(--color-surface,#f8f8f8) px-[9px] text-[12px] leading-[25px] font-medium text-(--color-ink,#1c1817)";
+---
+
+<div
+	aria-hidden="true"
+	class="relative h-[275px] w-[356px] overflow-hidden rounded-t-(--radius-card,16px) bg-(--color-bg,#ffffff) px-[34px] pt-[30px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)"
+>
+	{kind === "people" && (
+		<>
+			<div class={head}>
+				<p class={headTitle}>{text.people.title}</p>
+				<p class={chip}>
+					{text.people.filter}
+					<svg
+						class="ml-1 inline size-3 align-[-1px]"
+						viewBox="0 0 12 12"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.4"
+					>
+						<path d="m3 4.5 3 3 3-3" />
+					</svg>
+				</p>
+			</div>
+			<ul class="mt-[26px] grid list-none gap-[17.5px] p-0">
+				{text.people.rows.map((row, index) => (
+					<li class="flex items-center gap-[13px]">
+						{avatars[index] ? (
+							<img
+								class="size-[42px] shrink-0 rounded-full object-cover"
+								src={avatars[index]}
+								alt=""
+								width="42"
+								height="42"
+								decoding="async"
+							/>
+						) : (
+							<span class="grid size-[42px] shrink-0 place-items-center rounded-full bg-(--color-surface-2,#efefef) text-[13px] font-semibold text-(--color-ink-soft,#6f6a66)">
+								{initials(row.name)}
+							</span>
+						)}
+						<span class="min-w-0 flex-1">
+							<span class="block text-[13px] leading-[20px] font-medium text-(--color-ink,#1c1817)">
+								{row.name}
+							</span>
+							<span class="mt-[2px] block text-[13px] leading-[20px] text-(--color-ink-soft,#6f6a66)">
+								{row.role}
+							</span>
+						</span>
+						<span class="text-[13px] leading-[20px] font-medium text-(--color-ink,#1c1817) tabular-nums">
+							{row.amount}
+						</span>
+					</li>
+				))}
+			</ul>
+		</>
+	)}
+	{kind === "lines" && (
+		<>
+			<div class={head}>
+				<p class={headTitle}>{text.lines.title}</p>
+				<p class={chip}>
+					{text.lines.toggle}
+					<svg
+						class="ml-1 inline size-3 align-[-1px]"
+						viewBox="0 0 12 12"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.3"
+						stroke-linecap="round"
+					>
+						<path d="M4 2v8M2.3 3.7 4 2l1.7 1.7M8 10V2M6.3 8.3 8 10l1.7-1.7" />
+					</svg>
+				</p>
+			</div>
+			<ul class="absolute top-[111px] left-[34px] grid list-none gap-[14.5px] p-0 text-[13px] leading-[20px] text-(--color-ink-soft,#6f6a66)">
+				{text.lines.yLabels.map((label) => (
+					<li>{label}</li>
+				))}
+			</ul>
+			<svg
+				class="absolute top-[113px] left-[71px] h-[115px] w-[255px] overflow-visible"
+				viewBox="0 0 255 115"
+				fill="none"
+			>
+				{[19, 90, 162, 234].map((x) => (
+					<path
+						d={`M${x} 0V115`}
+						stroke="var(--color-line,#ececec)"
+						stroke-width="1"
+						stroke-dasharray="3 3"
+					/>
+				))}
+				{series.map((line) => (
+					<path
+						class={trace}
+						d={smoothPath(line.points)}
+						stroke={line.color}
+						stroke-width="2.6"
+						stroke-linecap="round"
+						pathLength="1"
+						stroke-dasharray="1"
+					/>
+				))}
+			</svg>
+			<ul class="absolute top-[231px] left-[71px] h-5 w-[255px] list-none p-0 text-[13px] leading-[20px] text-(--color-ink-soft,#6f6a66)">
+				{text.lines.xLabels.map((label, index) => (
+					<li
+						class="absolute -translate-x-1/2"
+						style={`left:${[19, 90, 162, 234][index] ?? 0}px`}
+					>
+						{label}
+					</li>
+				))}
+			</ul>
+		</>
+	)}
+	{kind === "timeline" && (
+		<>
+			<div class="border-b border-b-(--color-line,#ececec) pb-[11px]">
+				<p class={headTitle}>{text.timeline.title}</p>
+				<p class="mt-[6px] text-[14px] leading-[22px] text-(--color-ink-soft,#6f6a66)">
+					{text.timeline.subtitle}
+				</p>
+			</div>
+			<svg
+				class="absolute top-[134px] left-0 h-[114px] w-[356px]"
+				viewBox="0 0 356 114"
+				fill="none"
+			>
+				{[38, 78, 118, 158, 198, 275, 313].map((x) => (
+					<path
+						d={`M${x} 0V114`}
+						stroke="var(--color-line,#ececec)"
+						stroke-width="1.2"
+						stroke-dasharray="3 3"
+					/>
+				))}
+				<path
+					d="M237 0V114"
+					stroke="var(--color-orange,#fb611f)"
+					stroke-width="1.4"
+				/>
+				<circle cx="237" cy="1" r="3.5" fill="var(--color-orange,#fb611f)" />
+			</svg>
+			{text.timeline.tasks.slice(0, 4).map((task, index) => (
+				<p
+					style={`--bar:${index}`}
+					class:list={[
+						"absolute h-5 rounded-[4px] px-[7px] text-[12.5px] leading-[20px]",
+						bars[index],
+						barTops[index],
+						grow,
+					]}
+				>
+					{task}
+				</p>
+			))}
+			<ul class="absolute top-[254px] left-0 h-5 w-[356px] list-none p-0 text-[13px] leading-[20px] text-(--color-ink-soft,#6f6a66)">
+				{text.timeline.days.slice(0, 8).map((day, index) => (
+					<li
+						class:list={[
+							"absolute -translate-x-1/2",
+							index === 5 && "text-[10px]",
+						]}
+						style={`left:${[38, 78, 118, 158, 198, 237, 275, 313][index]}px`}
+					>
+						{day}
+					</li>
+				))}
+			</ul>
+		</>
+	)}
+</div>

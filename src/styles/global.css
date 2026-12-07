@@ -6,9 +6,13 @@
  * tokens with fallbacks, e.g. `bg-(--color-accent,#ee5622)`, so they also work when copied into another Tailwind v4 project.
  * Font packages (e.g. @fontsource-variable/<family>) are imported here too.
  */
-@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 @import "./theme.css";
+@import "./cloudy-scope.css";
+@import "./sections.css";
+@import "./aurora.css";
+@import "./effects.css";
 
 /* `dark:` de Tailwind sigue a la clase .dark que pone BaseLayout (tema del sistema o elegido). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -77,4 +81,69 @@
 
 :root[data-magicui-theme-vt="active"]::view-transition-group(root) {
 	animation-duration: var(--magicui-theme-toggle-vt-duration, 400ms);
+}
+
+/*
+ * Bloque lima de los botones negros (estándar de la home, como el CtaButton de Flowy): un
+ * bloque `--color-lime` desplazado abajo a la derecha que al hover se desliza bajo el botón.
+ * Va en el botón como sombra sólida, así no necesita un elemento extra. Fuera de capa para
+ * ganar a la `transition-colors` de Tailwind del botón.
+ */
+.btn-lime {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	box-shadow: 16px 13px 0 -3px var(--color-lime, #e6ff7f);
+	/* Magnético: src/lib/fx.ts mueve el botón hacia el cursor con --fx-mx/--fx-my. */
+	transform: translate(var(--fx-mx, 0), var(--fx-my, 0));
+	transition:
+		box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+		background-color 0.2s;
+}
+
+/* Brillo que cruza el botón al pasar el mouse (también en .fx-shine). */
+.btn-lime::after,
+.fx-shine::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background: linear-gradient(
+		105deg,
+		transparent 30%,
+		rgb(255 255 255 / 0.28) 50%,
+		transparent 70%
+	);
+	transform: translateX(-110%);
+	pointer-events: none;
+}
+
+.btn-lime:hover::after,
+.btn-lime:focus-visible::after,
+.fx-shine:is(
+	:hover,
+	:focus-visible,
+	.group:hover *,
+	.group:focus-visible *
+)::after {
+	transform: translateX(110%);
+	transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-lime:hover,
+.btn-lime:focus-visible {
+	box-shadow: 0 0 0 -3px var(--color-lime, #e6ff7f);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.btn-lime {
+		transform: none;
+		transition: background-color 0.2s;
+	}
+
+	.btn-lime::after,
+	.fx-shine::after {
+		display: none;
+	}
 }

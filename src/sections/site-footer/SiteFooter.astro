@@ -11,6 +11,7 @@
  * No JavaScript.
  */
 
+import Emphasis from "../../components/Emphasis.astro";
 import {
 	defaultBlurb,
 	defaultColumns,
@@ -41,6 +42,13 @@ export interface Props {
 	legal?: Link[];
 	/** Copyright line. */
 	copyright?: string;
+	/**
+	 * Logo image (e.g. the brand mark) and the text drawn right after it (default: brand).
+	 * Without it the Flowy mark renders.
+	 */
+	logo?: { src: string; width: number; height: number; text?: string };
+	/** Suffix of the logo link's accessible name ("<brand> home"). */
+	homeLabel?: string;
 	/** Contact email (dark); empty hides it. */
 	email?: string;
 	/** Address lines (dark); empty hides it. */
@@ -59,6 +67,8 @@ const {
 	shortLinks = defaultShortLinks,
 	legal = defaultLegal,
 	copyright = `© ${new Date().getFullYear()} ${brand}. All rights reserved.`,
+	logo,
+	homeLabel = "home",
 	email = "hello@example.com",
 	address = ["4140 Parker Rd. Allentown,", "New Mexico 31134, USA"],
 	class: className,
@@ -86,29 +96,49 @@ const icon =
 		data-section="flowy-site-footer"
 		data-variant="dark"
 	>
-		<div class="mx-auto max-w-[1440px] px-[72px] pt-[91px] pb-[54px] max-[1279px]:px-10 max-[809px]:px-[30px] max-[809px]:pt-16 max-[809px]:pb-10">
+		<div class="mx-auto max-w-[1440px] px-[72px] pt-10 pb-6 max-[1279px]:px-10 max-[809px]:px-[30px] max-[809px]:pt-8 max-[809px]:pb-6">
 			<div class="flex items-end justify-between gap-10 max-[809px]:flex-col max-[809px]:items-start">
 				<div>
 					<a
 						class={`inline-flex items-center gap-1 text-inherit no-underline ${focus}`}
 						href={homeHref}
-						aria-label={`${brand} home`}
+						aria-label={`${brand} ${homeLabel}`}
 					>
-						<FlowyMark class="h-[22px] w-[22px]" />
-						<span
-							class={`${display} text-[20px] leading-7 font-semibold tracking-[-0.01em]`}
-						>
-							{brand}
-						</span>
+						{logo ? (
+							<span class="inline-flex items-baseline gap-[1px]">
+								<img
+									class="h-[19px] w-auto dark:brightness-150"
+									src={logo.src}
+									alt=""
+									width={logo.width}
+									height={logo.height}
+									decoding="async"
+								/>
+								<span
+									class={`${display} text-[20px] leading-7 font-semibold tracking-[-0.01em]`}
+								>
+									{logo.text ?? brand}
+								</span>
+							</span>
+						) : (
+							<>
+								<FlowyMark class="h-[22px] w-[22px]" />
+								<span
+									class={`${display} text-[20px] leading-7 font-semibold tracking-[-0.01em]`}
+								>
+									{brand}
+								</span>
+							</>
+						)}
 					</a>
 					<p
-						class={`mx-0 mt-6 mb-0 max-w-[532px] ${display} text-[56px] leading-[1.2] font-medium tracking-[-2px] text-balance max-[809px]:text-[40px] max-[809px]:tracking-[-1.5px]`}
+						class={`mx-0 mt-4 mb-0 max-w-[532px] ${display} text-[40px] leading-[1.2] font-medium tracking-[-1.5px] text-balance max-[809px]:text-[30px] max-[809px]:tracking-[-1px]`}
 					>
-						{tagline}
+						<Emphasis text={tagline} onDark />
 					</p>
 				</div>
 				<ul
-					class="m-0 grid list-none gap-6 p-0 pb-[2px] text-[18px] leading-[1.8]"
+					class="m-0 grid list-none gap-3 p-0 pb-[2px] text-[16px] leading-[1.7]"
 					role="list"
 				>
 					{address.length > 0 && (
@@ -149,8 +179,8 @@ const icon =
 					)}
 				</ul>
 			</div>
-			<div class="mt-20 h-px bg-[color-mix(in_srgb,var(--color-on-night,#ffffff)_14%,transparent)] max-[809px]:mt-12" />
-			<div class="mt-[50px] flex items-center justify-between gap-6 max-[809px]:mt-8 max-[809px]:flex-col max-[809px]:items-start">
+			<div class="mt-8 h-px bg-[color-mix(in_srgb,var(--color-on-night,#ffffff)_14%,transparent)] max-[809px]:mt-6" />
+			<div class="mt-5 flex items-center justify-between gap-6 max-[809px]:mt-4 max-[809px]:flex-col max-[809px]:items-start">
 				<ul
 					class="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0 text-[16px] leading-6"
 					role="list"
@@ -183,14 +213,34 @@ const icon =
 					<a
 						class={`inline-flex items-center gap-[8px] text-(--color-ink,#1e1a1c) no-underline ${focus}`}
 						href={homeHref}
-						aria-label={`${brand} home`}
+						aria-label={`${brand} ${homeLabel}`}
 					>
-						<FlowyMark class="h-[40px] w-[40px]" />
-						<span
-							class={`${display} text-[36px] leading-[49px] font-semibold tracking-[-0.02em]`}
-						>
-							{brand}
-						</span>
+						{logo ? (
+							<span class="inline-flex items-baseline gap-[1px]">
+								<img
+									class="h-[30px] w-auto dark:brightness-150"
+									src={logo.src}
+									alt=""
+									width={logo.width}
+									height={logo.height}
+									decoding="async"
+								/>
+								<span
+									class={`${display} text-[36px] leading-[49px] font-semibold tracking-[-0.02em]`}
+								>
+									{logo.text ?? brand}
+								</span>
+							</span>
+						) : (
+							<>
+								<FlowyMark class="h-[40px] w-[40px]" />
+								<span
+									class={`${display} text-[36px] leading-[49px] font-semibold tracking-[-0.02em]`}
+								>
+									{brand}
+								</span>
+							</>
+						)}
 					</a>
 					<p class="mx-0 mt-[25px] mb-0 max-w-[324px] text-[16px] leading-[1.7]">
 						{blurb}

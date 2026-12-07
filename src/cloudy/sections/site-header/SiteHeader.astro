@@ -1,0 +1,572 @@
+---
+/**
+ * Site header: the Cloudy logo, four centred links (a mega menu with a
+ * gradient promo card, two plain links and a dropdown of icon links) and a
+ * dark button.
+ *
+ * Desktop (from 810px): the dropdown and the mega menu open in ONE morphing
+ * panel (Stripe-style). The panel animates its width, height and position from
+ * one trigger to the next while the content slides and fades in the direction
+ * of travel; it is centred under its trigger and kept 16px inside the viewport.
+ * Mobile (below 810px): the burger opens a drawer that slides in from the
+ * right. The burger stays above the drawer and turns into its close button;
+ * focus moves to it, Tab and Shift+Tab loop between it and the drawer links,
+ * Escape closes and focus returns to the burger. The drawer's groups open with
+ * a height animation. Following any menu link (in-page links such as
+ * `/#contact` included) closes the open panel or the drawer.
+ * prefers-reduced-motion turns every animation off.
+ *
+ * `overlay` lays the header over the page's first section (absolute,
+ * transparent from 810px; a white 68px band below 810px), so
+ * that section must pad its content below the 92px (68px) bar.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback. Nothing has a shadow or an outline: the menu panel is a
+ * light grey panel (the surface-2 colour token) over the white page, links highlight on
+ * a white chip, the drawer is set apart by the backdrop tint.
+ * HeaderMenu.tsx (a React island, client:load) wraps this server-rendered
+ * markup in a display: contents div and runs the menu behaviour; the state it
+ * writes (data-state, data-active, data-animating, aria-expanded, hidden,
+ * --w/--h/--x/--from) drives the data-*, aria-* and group-* variants below.
+ *
+ * Files in this folder:
+ *   content.ts          menu types and the sample menu
+ *   variants.ts         literal class maps (bar position, link tones, focus ring, menu panel)
+ *   Logo.astro          the drawn logo mark and name, or a logo image
+ *   HeaderMenu.tsx      the island: binds the behaviour to the header
+ *   use-header-menu.ts  dropdown panel and mobile drawer behaviour
+ */
+
+import { defaultNav, type Link, type NavItem } from "./content";
+import HeaderMenu from "./HeaderMenu";
+import Logo from "./Logo.astro";
+import {
+	barPosition,
+	drawerLinkTone,
+	drawerSublinkTone,
+	focusRing,
+	megaLinkTone,
+	menuPanel,
+	navLinkTone,
+} from "./variants";
+
+export type { Link, NavItem } from "./content";
+
+export interface Props {
+	/** Brand name next to the logo mark (and the logo link's accessible name). */
+	brand?: string;
+	/** Logo link target. */
+	homeHref?: string;
+	/** Logo image URL; null draws the built-in sun mark and the brand name. */
+	logoSrc?: string | null;
+	/** Navigation: plain links, dropdowns (`children`) and mega menus (`mega`). */
+	nav?: NavItem[];
+	/** Header button; null hides it. */
+	cta?: Link | null;
+	/** Current path, used to mark the active link. */
+	currentPath?: string;
+	/** Lay the header over the first section (transparent on desktop). */
+	overlay?: boolean;
+	/** Screen-reader labels (translate them here): burger, nav landmarks, logo link suffix. */
+	labels?: Partial<{
+		openMenu: string;
+		closeMenu: string;
+		mainNav: string;
+		mobileNav: string;
+		home: string;
+	}>;
+	/** Extra classes on the root element (layout only). */
+	class?: string;
+}
+
+const {
+	brand = "Cloudy",
+	homeHref = "/",
+	logoSrc = null,
+	nav = defaultNav,
+	cta = { label: "Start For Free", href: "/pricing" },
+	currentPath = "/",
+	overlay = false,
+	labels: labelProps = {},
+	class: className,
+} = Astro.props;
+
+const norm = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
+const isActive = (item: NavItem): boolean => {
+	const here = norm(currentPath);
+	if (item.href !== "/" && here === norm(item.href)) return true;
+	if (item.mega) return false;
+	return (item.children ?? []).some(
+		(k) => k.href !== "/" && here === norm(k.href),
+	);
+};
+const hasPanel = (item: NavItem) => Boolean(item.children?.length || item.mega);
+const panelItems = nav
+	.map((item, i) => ({ item, i }))
+	.filter(({ item }) => hasPanel(item));
+const labels = {
+	openMenu: "Open menu",
+	closeMenu: "Close menu",
+	mainNav: "Main",
+	mobileNav: "Mobile",
+	home: "home",
+	...labelProps,
+};
+const uid = `csh${Math.random().toString(36).slice(2, 8)}`;
+
+/* Shared class strings (the easing everywhere is cubic-bezier(0.22,0.8,0.24,1)). */
+const topLink =
+	"relative inline-flex items-center gap-[5px] py-3 text-[1rem] leading-[1.7] font-medium no-underline [transition:color_0.2s] hover:text-(--color-accent,#594ffe)";
+const ctaButton =
+	"min-h-[52px] items-center justify-center rounded-(--radius-button,16px) bg-(--color-dark,#1c1817) px-6 text-[0.875rem] leading-[1.7] font-medium whitespace-nowrap text-(--color-dark-ink,#ffffff) no-underline [transition:background-color_0.2s] hover:bg-(--color-accent,#594ffe)";
+const chip =
+	"hover:bg-(--color-bg,#ffffff) focus-visible:bg-(--color-bg,#ffffff)";
+const drawerChevron =
+	"[transition:transform_0.35s_cubic-bezier(0.22,0.8,0.24,1)] group-aria-expanded/acc-btn:[transform:rotate(180deg)]";
+const drawerAcc =
+	"grid grid-rows-[0fr] [transition:grid-template-rows_0.38s_cubic-bezier(0.22,0.8,0.24,1)] data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none!";
+const drawerSub =
+	"m-0 invisible min-h-0 list-none overflow-hidden p-0 [transition:padding_0.38s_cubic-bezier(0.22,0.8,0.24,1)]";
+---
+
+<header
+	class:list={[
+		"z-40 font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817)",
+		barPosition[overlay ? "overlay" : "flow"],
+		className,
+	]}
+	data-section="cloudy-site-header"
+>
+	<HeaderMenu client:load>
+		<div
+			class="relative mx-auto flex min-h-[68px] w-[min(var(--container-site,81rem),100%_-_2.5rem)] items-center justify-between gap-4 min-[810px]:min-h-[92px] min-[810px]:w-[min(var(--container-site,81rem),100%_-_3rem)]"
+		>
+			<a
+				class:list={[
+					"inline-flex shrink-0 items-center gap-[5px] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.75rem] leading-none font-medium tracking-[-0.06em] text-(--color-ink,#1c1817) no-underline",
+					focusRing,
+				]}
+				href={homeHref}
+				aria-label={`${brand} ${labels.home}`}
+			>
+				<Logo brand={brand} src={logoSrc} />
+			</a>
+
+			<nav
+				class="relative hidden min-[810px]:block"
+				aria-label={labels.mainNav}
+				data-nav
+			>
+				<ul
+					class="m-0 flex list-none items-center gap-6 p-0 min-[1100px]:gap-9"
+				>
+					{nav.map((item, i) => (
+						<li>
+							{hasPanel(item) ? (
+								<button
+									class:list={[
+										"group/link m-0 cursor-pointer border-none bg-transparent px-0 [font-family:inherit] aria-expanded:text-(--color-accent,#594ffe)",
+										topLink,
+										navLinkTone[isActive(item) ? "active" : "idle"],
+										focusRing,
+									]}
+									type="button"
+									aria-expanded="false"
+									aria-controls={`${uid}-p${i}`}
+									data-trigger={i}
+									data-top-link
+								>
+									{item.label}
+									<svg
+										class="[transition:transform_0.25s_cubic-bezier(0.22,0.8,0.24,1)] group-aria-expanded/link:[transform:rotate(180deg)]"
+										viewBox="0 0 16 16"
+										width="16"
+										height="16"
+										aria-hidden="true"
+									>
+										<path
+											d="m4.5 6.5 3.5 3.5 3.5-3.5"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="1.5"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										/>
+									</svg>
+								</button>
+							) : (
+								<a
+									class:list={[
+										topLink,
+										navLinkTone[isActive(item) ? "active" : "idle"],
+										focusRing,
+									]}
+									href={item.href}
+									aria-current={
+										norm(currentPath) === norm(item.href) ? "page" : undefined
+									}
+									data-top-link
+								>
+									{item.label}
+								</a>
+							)}
+						</li>
+					))}
+				</ul>
+
+				{panelItems.length > 0 && (
+					<div
+						class="group/dd pointer-events-none invisible absolute top-full left-0 pt-3 opacity-0 [transform:translateY(8px)_rotateX(-8deg)] [transform-origin:50%_-40px] [transition:opacity_0.22s_cubic-bezier(0.22,0.8,0.24,1),transform_0.22s_cubic-bezier(0.22,0.8,0.24,1),visibility_0s_linear_0.22s] data-[state=open]:pointer-events-auto data-[state=open]:visible data-[state=open]:opacity-100 data-[state=open]:[transform:none] data-[state=open]:[transition:opacity_0.22s_cubic-bezier(0.22,0.8,0.24,1),transform_0.3s_cubic-bezier(0.22,0.8,0.24,1),visibility_0s] motion-reduce:transition-none!"
+						data-dd
+					>
+						<div
+							class:list={[
+								"relative h-(--h,200px) w-(--w,360px) overflow-hidden rounded-[12px] [transform:translateX(var(--x,0px))] group-data-animating/dd:[transition:width_0.34s_cubic-bezier(0.22,0.8,0.24,1),height_0.34s_cubic-bezier(0.22,0.8,0.24,1),transform_0.34s_cubic-bezier(0.22,0.8,0.24,1)] motion-reduce:transition-none!",
+								menuPanel,
+							]}
+							data-bg
+						>
+							{panelItems.map(({ item, i }) => (
+								<div
+									class="pointer-events-none invisible absolute top-0 left-0 w-max opacity-0 [transform:translateX(var(--from,0px))] [transition:opacity_0.25s_cubic-bezier(0.22,0.8,0.24,1),transform_0.34s_cubic-bezier(0.22,0.8,0.24,1),visibility_0s_linear_0.34s] data-active:pointer-events-auto data-active:visible data-active:opacity-100 data-active:[transform:none] data-active:[transition:opacity_0.28s_cubic-bezier(0.22,0.8,0.24,1)_0.06s,transform_0.34s_cubic-bezier(0.22,0.8,0.24,1),visibility_0s] motion-reduce:transition-none! motion-reduce:[transform:none]"
+									id={`${uid}-p${i}`}
+									data-panel={i}
+									role="region"
+									aria-label={`${item.label} menu`}
+								>
+									{item.mega ? (
+										<div class="flex items-start gap-10 py-5 pr-10 pl-5">
+											{item.mega.promo && (
+												<div class="relative flex size-[300px] flex-none flex-col overflow-hidden rounded-(--radius-card,16px) bg-[linear-gradient(150deg,var(--color-accent,#594ffe)_0%,color-mix(in_srgb,var(--color-accent,#594ffe)_70%,#ffffff)_52%,var(--color-peach,#fbccb8)_100%)] p-5 text-(--color-accent-ink,#ffffff)">
+													<svg
+														class="pointer-events-none absolute inset-0 size-full opacity-25"
+														aria-hidden="true"
+													>
+														<defs>
+															<pattern
+																id={`${uid}-grid`}
+																width="60"
+																height="60"
+																patternUnits="userSpaceOnUse"
+															>
+																<path
+																	d="M60 0H0v60"
+																	fill="none"
+																	stroke="#ffffff"
+																	stroke-width="1"
+																/>
+															</pattern>
+														</defs>
+														<rect
+															width="100%"
+															height="100%"
+															fill={`url(#${uid}-grid)`}
+														/>
+													</svg>
+													<p class="relative m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[1.6] font-semibold tracking-[-0.02em]">
+														{item.mega.promo.title}
+													</p>
+													<ul class="relative m-0 mt-4 grid list-none gap-2.5 p-0">
+														{item.mega.promo.points.map((pt) => (
+															<li class="flex items-center gap-2 text-[1rem] leading-[1.7] font-medium">
+																<svg
+																	class="flex-none"
+																	viewBox="0 0 20 20"
+																	width="20"
+																	height="20"
+																	aria-hidden="true"
+																>
+																	<circle
+																		cx="10"
+																		cy="10"
+																		r="9"
+																		fill="#ffffff"
+																	/>
+																	<path
+																		class="stroke-(--color-accent,#594ffe)"
+																		d="m6.2 10.2 2.5 2.4 5-5.2"
+																		fill="none"
+																		stroke-width="1.8"
+																		stroke-linecap="round"
+																		stroke-linejoin="round"
+																	/>
+																</svg>
+																{pt}
+															</li>
+														))}
+													</ul>
+													<a
+														class="relative mt-auto inline-flex min-h-[48px] items-center self-start rounded-[12px] bg-(--color-bg,#ffffff) px-5 text-[0.875rem] font-medium text-(--color-ink,#1c1817) no-underline [transition:background-color_0.2s,color_0.2s] hover:bg-(--color-dark,#1c1817) hover:text-(--color-dark-ink,#ffffff) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-bg,#ffffff)"
+														href={item.mega.promo.cta.href}
+													>
+														{item.mega.promo.cta.label}
+													</a>
+												</div>
+											)}
+											<div
+												class="grid gap-x-10"
+												style={`grid-template-columns:repeat(${item.mega.columns.length},minmax(8.75rem,max-content))`}
+											>
+												{item.mega.columns.map((col) => (
+													<div>
+														{col.title && (
+															<p class="m-0 mb-2.5 text-[0.8125rem] leading-[1.7] font-medium tracking-[0.04em] text-(--color-ink-soft,#6f6a66) uppercase">
+																{col.title}
+															</p>
+														)}
+														<ul class="m-0 grid list-none gap-2.5 p-0">
+															{col.links.map((l) => (
+																<li>
+																	<a
+																		class:list={[
+																			"block text-[1rem] leading-[1.7] font-medium whitespace-nowrap no-underline [transition:color_0.18s] hover:text-(--color-accent,#594ffe)",
+																			megaLinkTone[
+																				norm(currentPath) === norm(l.href)
+																					? "active"
+																					: "idle"
+																			],
+																			focusRing,
+																		]}
+																		href={l.href}
+																		aria-current={
+																			norm(currentPath) === norm(l.href)
+																				? "page"
+																				: undefined
+																		}
+																	>
+																		{l.label}
+																	</a>
+																</li>
+															))}
+														</ul>
+													</div>
+												))}
+											</div>
+										</div>
+									) : (
+										<ul class="m-0 grid min-w-[269px] list-none p-2">
+											{item.children?.map((l) => (
+												<li>
+													<a
+														class:list={[
+															"group/item flex items-center gap-5 rounded-(--radius-card,16px) px-3 py-2 no-underline [transition:background-color_0.18s]",
+															chip,
+															focusRing,
+														]}
+														href={l.href}
+														aria-current={
+															norm(currentPath) === norm(l.href)
+																? "page"
+																: undefined
+														}
+													>
+														<span class="grid size-10 flex-none place-items-center rounded-[10px] bg-(--color-bg,#ffffff) text-(--color-ink-muted,#4f4b48) [transition:background-color_0.18s,color_0.18s] group-hover/item:bg-(--color-surface-2,#efefef) group-hover/item:text-(--color-accent,#594ffe)">
+															<svg
+																viewBox="0 0 20 20"
+																width="18"
+																height="18"
+																aria-hidden="true"
+															>
+																<g
+																	fill="none"
+																	stroke="currentColor"
+																	stroke-width="1.5"
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																>
+																	{l.icon === "story" ? (
+																		<path d="M3.5 16.5h13M5.5 13.5v-3M9.5 13.5v-6M13.5 13.5V4.5" />
+																	) : l.icon === "help" ? (
+																		<path d="M4 4.5h12a1 1 0 0 1 1 1v7.5a1 1 0 0 1-1 1H9l-3.5 2.5v-2.5H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1ZM7 8.5h6M7 11h4" />
+																	) : (
+																		<path d="M5.5 2.5h6l3.5 3.5v10.5a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1ZM11.5 2.5V6H15M7.5 10h5M7.5 13h5" />
+																	)}
+																</g>
+															</svg>
+														</span>
+														<span class="min-w-0">
+															<span class="block text-[1rem] leading-[1.7] font-medium text-(--color-ink,#1c1817)">
+																{l.label}
+															</span>
+															{l.description && (
+																<span class="block text-[0.875rem] leading-[1.8] whitespace-nowrap text-(--color-ink-muted,#4f4b48)">
+																	{l.description}
+																</span>
+															)}
+														</span>
+													</a>
+												</li>
+											))}
+										</ul>
+									)}
+								</div>
+							))}
+						</div>
+					</div>
+				)}
+			</nav>
+
+			<div class="group/actions relative z-3 flex items-center gap-2">
+				<!-- Slot "actions": extra controls before the burger and the button (e.g. a theme toggle). -->
+				<slot name="actions" />
+				<button
+					class:list={[
+						"group/burger relative -mr-2 inline-grid size-11 cursor-pointer place-content-center gap-[7px] border-none bg-transparent min-[810px]:hidden!",
+						focusRing,
+					]}
+					type="button"
+					aria-label={labels.openMenu}
+					data-open-label={labels.openMenu}
+					data-close-label={labels.closeMenu}
+					aria-expanded="false"
+					aria-controls={`${uid}-drawer`}
+					data-burger
+				>
+					<span
+						class="block h-[2.5px] w-[28px] rounded-[2px] bg-(--color-navy,#100d30) [transition:transform_0.3s_cubic-bezier(0.22,0.8,0.24,1),opacity_0.2s] group-aria-expanded/burger:[transform:translateY(9.5px)_rotate(45deg)] motion-reduce:transition-none!"
+					></span><span
+						class="block h-[2.5px] w-[28px] rounded-[2px] bg-(--color-navy,#100d30) [transition:transform_0.3s_cubic-bezier(0.22,0.8,0.24,1),opacity_0.2s] group-aria-expanded/burger:opacity-0 motion-reduce:transition-none!"
+					></span><span
+						class="block h-[2.5px] w-[28px] rounded-[2px] bg-(--color-navy,#100d30) [transition:transform_0.3s_cubic-bezier(0.22,0.8,0.24,1),opacity_0.2s] group-aria-expanded/burger:[transform:translateY(-9.5px)_rotate(-45deg)] motion-reduce:transition-none!"
+					></span>
+				</button>
+				{cta && (
+					<a
+						class:list={[
+							"hidden min-[810px]:inline-flex",
+							ctaButton,
+							focusRing,
+						]}
+						href={cta.href}
+					>
+						{cta.label}
+					</a>
+				)}
+			</div>
+		</div>
+
+		<div
+			class="fixed inset-0 z-1 [background-color:color-mix(in_srgb,var(--color-ink,#1c1817)_0%,transparent)] [transition:background-color_0.4s_cubic-bezier(0.22,0.8,0.24,1)] data-[state=open]:[background-color:color-mix(in_srgb,var(--color-ink,#1c1817)_40%,transparent)] motion-reduce:transition-none! min-[810px]:hidden!"
+			data-backdrop
+			hidden
+		></div>
+		<div
+			class="fixed z-2 flex h-dvh w-[min(23rem,88vw)] flex-col overflow-y-auto overscroll-contain bg-(--color-bg,#ffffff) px-6 pt-20 pb-8 text-(--color-ink,#1c1817) [inset:0_0_0_auto] [transform:translateX(100%)] [transition:transform_0.4s_cubic-bezier(0.22,0.8,0.24,1)] data-[state=open]:[transform:none] motion-reduce:transition-none! min-[810px]:hidden!"
+			id={`${uid}-drawer`}
+			data-drawer
+			hidden
+		>
+			<button
+				class:list={[
+					"absolute h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]",
+					focusRing,
+				]}
+				type="button"
+				tabindex="-1"
+				data-close
+			>
+				Close menu
+			</button>
+			<nav aria-label={labels.mobileNav}>
+				<ul class="m-0 list-none divide-y divide-(--color-line,#ececec) p-0">
+					{nav.map((item, i) => {
+						const groups = item.mega
+							? item.mega.columns.flatMap((c) => c.links)
+							: (item.children ?? []);
+						return (
+							<li>
+								{groups.length ? (
+									<>
+										<button
+											class:list={[
+												"group/acc-btn flex w-full cursor-pointer items-center justify-between border-none bg-transparent px-0 py-4 text-left [font-family:inherit] text-[1.125rem] leading-[1.5] font-medium",
+												drawerLinkTone[isActive(item) ? "active" : "idle"],
+												focusRing,
+											]}
+											type="button"
+											aria-expanded="false"
+											aria-controls={`${uid}-m${i}`}
+											data-acc
+										>
+											{item.label}
+											<svg
+												class={drawerChevron}
+												viewBox="0 0 16 16"
+												width="16"
+												height="16"
+												aria-hidden="true"
+											>
+												<path
+													d="m4.5 6.5 3.5 3.5 3.5-3.5"
+													fill="none"
+													stroke="currentColor"
+													stroke-width="1.6"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+												/>
+											</svg>
+										</button>
+										<div
+											class:list={["group/acc", drawerAcc]}
+											id={`${uid}-m${i}`}
+										>
+											<ul
+												class:list={[
+													drawerSub,
+													"group-data-[state=open]/acc:visible group-data-[state=open]/acc:pb-3",
+												]}
+											>
+												{groups.map((g) => (
+													<li>
+														<a
+															class:list={[
+																"block px-0 py-2 text-[1rem] leading-[1.7] no-underline",
+																drawerSublinkTone[
+																	norm(currentPath) === norm(g.href)
+																		? "active"
+																		: "idle"
+																],
+																focusRing,
+															]}
+															href={g.href}
+															aria-current={
+																norm(currentPath) === norm(g.href)
+																	? "page"
+																	: undefined
+															}
+														>
+															{g.label}
+														</a>
+													</li>
+												))}
+											</ul>
+										</div>
+									</>
+								) : (
+									<a
+										class:list={[
+											"block px-0 py-4 text-[1.125rem] leading-[1.5] font-medium no-underline",
+											drawerLinkTone[isActive(item) ? "active" : "idle"],
+											focusRing,
+										]}
+										href={item.href}
+										aria-current={
+											norm(currentPath) === norm(item.href) ? "page" : undefined
+										}
+									>
+										{item.label}
+									</a>
+								)}
+							</li>
+						);
+					})}
+				</ul>
+			</nav>
+			{cta && (
+				<a class:list={["mt-7 flex", ctaButton, focusRing]} href={cta.href}>
+					{cta.label}
+				</a>
+			)}
+		</div>
+	</HeaderMenu>
+</header>

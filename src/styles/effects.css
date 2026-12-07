@@ -1,0 +1,263 @@
+/*
+ * Efectos de la home (capa común, CSS puro). Todo usa `transform` o propiedades que las
+ * secciones no tocan: las entradas al hacer scroll usan `translate`/`scale` y el escalado de
+ * los mockups usa `scale`, así que no chocan. Con movimiento reducido no se mueve nada.
+ *
+ * - .fx-float: los mockups y fotos flotan arriba y abajo (8px, 7s). .fx-float-late lo desfasa.
+ * - .fx-drift: las manchas de color del fondo del hero se desplazan despacio (18s).
+ * - .fx-lift: las tarjetas suben 6px y ganan sombra al pasar el mouse.
+ * - .fx-zoom: las fotos se acercan un 4% al pasar el mouse.
+ * - .fx-progress: barra de progreso de lectura arriba, con el degradado Aurora (solo en
+ *   navegadores con animaciones ligadas al scroll).
+ * - .fx-word: titulares que entran palabra por palabra desde una máscara (src/lib/fx.ts los
+ *   parte y pone `data-fx-split` en el título).
+ * - .fx-lift también lleva un foco de luz que sigue al cursor (--spot-x/--spot-y de fx.ts).
+ * - .fx-unveil: las fotos se destapan (clip-path) mientras entran en pantalla al hacer scroll.
+ * - .fx-expand: las bandas oscuras crecen desde los lados hasta su ancho al entrar.
+ * - [data-fx-magnetic]: botones que siguen un poco al cursor (fx.ts); .fx-shine: brillo al hover
+ *   (en src/styles/global.css, junto a .btn-lime).
+ */
+
+@keyframes fx-float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-8px);
+	}
+}
+
+@keyframes fx-drift {
+	0% {
+		transform: translate3d(0, 0, 0) scale(1);
+	}
+	100% {
+		transform: translate3d(40px, -30px, 0) scale(1.12);
+	}
+}
+
+@keyframes fx-progress {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+
+.fx-float {
+	animation: fx-float 7s ease-in-out infinite;
+	will-change: transform;
+}
+
+.fx-float-late {
+	animation-delay: -3.5s;
+}
+
+.fx-drift {
+	animation: fx-drift 18s ease-in-out infinite alternate;
+}
+
+.fx-drift-late {
+	animation-duration: 23s;
+	animation-direction: alternate-reverse;
+}
+
+.fx-lift {
+	transition:
+		transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fx-lift:hover {
+	transform: translateY(-6px);
+	box-shadow: 0 18px 40px -18px
+		color-mix(in srgb, var(--color-ink, #1e1a1c) 35%, transparent);
+}
+
+:root.dark .fx-lift:hover {
+	box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.7);
+}
+
+.fx-zoom {
+	transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fx-zoom:hover {
+	transform: scale(1.04);
+}
+
+.fx-progress {
+	display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+	.fx-progress {
+		display: block;
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 60;
+		height: 3px;
+		transform-origin: 0 50%;
+		background: linear-gradient(
+			90deg,
+			var(--aurora-1),
+			var(--aurora-2),
+			var(--aurora-3),
+			var(--aurora-4)
+		);
+		pointer-events: none;
+		animation: fx-progress linear both;
+		animation-timeline: scroll(root);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fx-float,
+	.fx-drift,
+	.fx-progress {
+		animation: none;
+	}
+
+	.fx-progress {
+		display: none;
+	}
+
+	.fx-lift,
+	.fx-zoom {
+		transition: none;
+	}
+
+	.fx-lift:hover,
+	.fx-zoom:hover {
+		transform: none;
+	}
+}
+
+/* Titulares palabra por palabra. Sin JS, o con movimiento reducido, no hay data-fx-split y el
+   texto queda en su sitio. El padding/margin negativo deja sitio a los descendentes. */
+.fx-word {
+	display: inline-block;
+	overflow: clip;
+	overflow-clip-margin: 0.1em;
+	padding-block: 0.08em;
+	margin-block: -0.08em;
+	vertical-align: top;
+}
+
+.fx-word-in {
+	display: inline-block;
+}
+
+[data-fx-split="hidden"] .fx-word-in {
+	opacity: 0;
+	transform: translateY(110%) rotate(5deg);
+	transform-origin: 0 100%;
+}
+
+[data-fx-split="shown"] .fx-word-in {
+	transition:
+		transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+	transition-delay: min(calc(var(--w, 0) * 55ms), 700ms);
+}
+
+/* Botones magnéticos que no son .btn-lime (el CtaButton de Flowy). */
+[data-fx-magnetic] {
+	transform: translate(var(--fx-mx, 0), var(--fx-my, 0));
+	transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fx-shine {
+	overflow: hidden;
+}
+
+/* Foco de luz de las tarjetas. */
+.fx-lift {
+	position: relative;
+	isolation: isolate;
+}
+
+.fx-lift::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	border-radius: inherit;
+	background: radial-gradient(
+		360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+		color-mix(in srgb, var(--color-brand, #175967) 16%, transparent),
+		transparent 70%
+	);
+	opacity: 0;
+	transition: opacity 0.4s;
+	pointer-events: none;
+}
+
+.fx-lift:hover::after {
+	opacity: 1;
+}
+
+:root.dark .fx-lift::after {
+	background: radial-gradient(
+		360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+		color-mix(in srgb, var(--color-brand, #5fb894) 20%, transparent),
+		transparent 70%
+	);
+}
+
+@keyframes fx-unveil {
+	from {
+		clip-path: inset(18% 14% 18% 14% round 24px);
+		filter: saturate(0.4);
+	}
+	to {
+		clip-path: inset(0 0 0 0 round 6px);
+		filter: none;
+	}
+}
+
+@keyframes fx-expand {
+	from {
+		clip-path: inset(0 7% round 40px);
+	}
+	to {
+		clip-path: inset(0 0 round 16px);
+	}
+}
+
+@supports (animation-timeline: view()) {
+	.fx-unveil {
+		animation: fx-unveil linear both;
+		animation-timeline: view();
+		animation-range: entry 0% cover 40%;
+	}
+
+	.fx-expand {
+		animation: fx-expand linear both;
+		animation-timeline: view();
+		animation-range: entry 0% cover 45%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-fx-split] .fx-word-in {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+
+	[data-fx-magnetic] {
+		transform: none;
+	}
+
+	.fx-lift::after {
+		display: none;
+	}
+
+	.fx-unveil,
+	.fx-expand {
+		animation: none;
+	}
+}
